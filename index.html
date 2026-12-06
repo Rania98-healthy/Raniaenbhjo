@@ -54,7 +54,7 @@ textarea{min-height:120px;direction:ltr}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* طبقة البيانات: كل القراءة والكتابة تمر من هنا، فيسهل استبدالها بـ IndexedDB ثم Supabase لاحقاً */
-const SB_URL='',SB_KEY='sb_publishable_8uJellNvtQTCiuQHesbkvg_f0G9Q_AG';
+const SB_URL='https://xikrmknkvvsobhlsfxwa.supabase.co',SB_KEY='sb_publishable_8uJellNvtQTCiuQHesbkvg_f0G9Q_AG';
 let sb=null,uidS=null,syncMsg='',tmr=null;const dirty=new Set();
 function pushSoon(k){if(k=='pin'||!sb||!uidS)return;dirty.add(k);clearTimeout(tmr);tmr=setTimeout(flush,800)}
 async function flush(){if(!sb||!uidS||!dirty.size)return;const ks=[...dirty];dirty.clear();const rows=[],dels=[];ks.forEach(k=>{const v=localStorage.getItem('rlh_'+k);if(v==null)dels.push(k);else rows.push({user_id:uidS,key:k,value:JSON.parse(v)})});
