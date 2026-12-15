@@ -572,9 +572,9 @@ if(c!==''&&FG[c]){let last='',open=false;foods().filter(f=>f.grp==FG[c][0]).forE
 return `<div class="grid" style="grid-template-columns:1fr 2fr;margin-bottom:4px"><select data-pc="${id}" onchange="sbPcat(this)"><option value="">القسم…</option>${FG.map((g,i)=>`<option value="${i}"${String(c)===String(i)?' selected':''}>${g[1]} ${esc(g[0])}</option>`).join('')}</select><select data-pi="${id}" onchange="sbPpick(this)"${c===''?' disabled':''}>${opts}</select></div>`}
 function sbPcat(el){sbPC[el.dataset.pc]=el.value;sbMealsUI()}
 function sbPpick(el){const id=el.dataset.pi,f=foods().find(x=>String(x.id)==el.value);if(!f)return;const o=sbObj(id),k=FG.findIndex(g=>g[0]==f.grp);o.n=f.n;
-if(!String(o.q||'').trim()||/^1 حصة/.test(o.q)){const g=fGr(f,1);o.q='1 حصة'+(g?' '+g:'')}
+{const t=String(o.q||'').trim(),sv=/^\s*(\d+(?:\.\d+)?)\s*(?:حصة|حصص)/.exec(t);if(!t||sv)o.q=sbQT(f,sv?+sv[1]:1)}
 o.g=sbAutoG(k,o.q,[f.n,f.t||null,f.sz,f.c,f.p,f.f,f.k]);o.ga=true;sbSave();sbMealsUI()}
-function sbMealsUI(){const e=$('sbnt');if(!e)return;sbAutoQ();const B='style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin:8px 0"',B2='style="border:1px dashed var(--bd);border-radius:10px;padding:8px;margin:8px 0"';
+function sbMealsUI(){const e=$('sbnt');if(!e)return;sbFillQ();sbAutoQ();const B='style="border:1px solid var(--bd);border-radius:12px;padding:8px;margin:8px 0"',B2='style="border:1px dashed var(--bd);border-radius:10px;padding:8px;margin:8px 0"';
 e.innerHTML=sbP.mt.map((m,mi)=>`<div ${B}><div class="rowh" style="align-items:center"><input data-mn="${mi}" value="${esc(m.n)}" style="flex:1;font-weight:700"><button class="b s" onclick="sbAddI(${mi})">＋ صنف</button></div>${m.items.map((it,ii)=>`<div ${B2}>${sbPickRow(mi+'.'+ii+'.-1',it)}<div class="grid" style="grid-template-columns:2fr 1fr"><input data-it="${mi}.${ii}" data-c="n" value="${esc(it.n)}" placeholder="الصنف"><input data-it="${mi}.${ii}" data-c="q" value="${esc(it.q)}" placeholder="الكمية / الوزن"></div>${sbChips(it.g,mi+'.'+ii+'.-1')}${it.alts.map((a,ai)=>`${sbPickRow(mi+'.'+ii+'.'+ai,a)}<div class="grid" style="grid-template-columns:2fr 1fr auto;margin-top:4px"><input data-it="${mi}.${ii}.${ai}" data-c="n" value="${esc(a.n)}" placeholder="بديل ${ai+1}"><input data-it="${mi}.${ii}.${ai}" data-c="q" value="${esc(a.q)}" placeholder="الكمية / الوزن"><button class="b s" onclick="sbDelA(${mi},${ii},${ai})">✕</button></div>${sbChips(a.g,mi+'.'+ii+'.'+ai)}`).join('')}<div><button class="b s" onclick="sbAddA(${mi},${ii})">＋ بديل</button><button class="b s" onclick="sbDelI(${mi},${ii})">✕ حذف الصنف</button></div></div>`).join('')||'<small class="mu">ما في أصناف لسا.</small>'}</div>`).join('');sbTgt();sbRem()}
 const sbGK=['milk','fruit','veg','legume','starch','meat','fat'],SBG2={milk:'milk',legumes:'legume',veg:'veg',fruit:'fruit',fat:'fat',meat:'meat',starch:'starch'};
 const sbGN1=(k,n)=>{n=+n;if(!(n>0))return '';return (n==1?'حصة':n==2?'حصتان':(Number.isInteger(n)&&n<=10)?n+' حصص':(Math.round(n*100)/100)+' حصة')+' '+SBGN[k].replace(/^ال/,'')};
@@ -588,6 +588,19 @@ if(!r)return sz>=5&&v>=5?v/sz:v;if(/^(حصة|حصص|حصتان)/.test(r))return 
 if(/^(غ|غرام|جم|جرام|g|مل|ml)/i.test(r))return sz>=5?v/sz:1;
 if(/^(كوب|ملعقة|ملعقه|حبة|حبه|قطعة|شريحة)/.test(r))return sz>0&&sz<5?v/sz:v;
 return 1}
+/* الكمية التلقائية: حصة واحدة + المقدار بالغرام أو المل أو الوحدة حسب اسم الصنف وحجم الحصة */
+const sbPl=(n,u)=>{n=+n;const T={'حبة':['حبتان','حبات'],'شريحة':['شريحتان','شرائح'],'قطعة':['قطعتان','قطع'],'ملعقة':['ملعقتان','ملاعق']},k=Object.keys(T).find(x=>u.includes(x));if(!k||n==1)return u;if(n==2)return u.replace(k,T[k][0]);return Number.isInteger(n)&&n<=10?u.replace(k,T[k][1]):u};
+function sbAmt(f,m){const n=String(f.n||''),s=nm(f.sz);if(s==null||!(m>0))return '';const r=x=>Math.round(x*10)/10,v=Math.round(s*m*100)/100;let u=((/\(([^)]*)\)\s*$/.exec(n)||/\(([^)]*)\)/.exec(n)||[])[1]||'').trim().replace(/^بال/,'');
+if(/ملعق|ملاعق/.test(u))return v+' '+sbPl(v,u)+(/صغير/.test(u)?' ≈ '+r(v*5)+' غ':/طعام|كبير/.test(u)?' ≈ '+r(v*15)+' غ':'');
+if(/غرام|جرام|^غ$|^جم$/.test(u))return v+' غرام';
+if(/^مل$|^ملل/.test(u))return v+' مل';
+if(/كوب/.test(u))return v+' كوب ≈ '+r(v*240)+(/حليب|لبن|عصير|شنينة|شوربة|مشروب|ماء|شاي|قهوة/.test(n)?' مل':' غ');
+if(u)return v+' '+sbPl(v,u);
+if(s<5)return /صغير|كبير|متوسط/.test(n)?v+' '+sbPl(v,'حبة'):'';
+return v+' غرام'}
+function sbQT(f,m){m=Math.max(.25,Math.round((+m||1)*100)/100);const d=sbAmt(f,m);return m+' حصة'+(d?' ('+d+')':'')}
+function sbFillQ(){let ch=0;const SV=/^\s*(\d+(?:\.\d+)?)\s*(?:حصة|حصص)\s*$/;sbP.mt.forEach(m=>m.items.forEach(i=>[i].concat(i.alts||[]).forEach(o=>{if(!String(o.n||'').trim())return;const t=String(o.q||'').trim(),sv=SV.exec(t);if(t&&!sv)return;const f=sbFind(o.n,true);if(!f)return;const q=sbQT(f,sv?+sv[1]:1);if(q!==o.q){o.q=q;ch=1}})));if(ch)sbSave()}
+function sbQFix(el){const q=el.dataset.it.split('.'),o=q.length>2?sbP.mt[q[0]].items[q[1]].alts[q[2]]:sbP.mt[q[0]].items[q[1]],t=String(el.value||'').trim();if(!t){sbFillQ();sbMealsUI();return}const f=sbFind(o.n,true);if(!f)return;const m=/^\s*(\d+(?:[.\/]\d+)?)\s*(?:حصة|حصص)?\s*(?:[(≈].*)?$/.exec(t);if(!m)return;let v=m[1].indexOf('/')>0?m[1].split('/').reduce((a,b)=>a/b):+m[1];const sz=nm(f.sz);if(!/حصة|حصص|\(|≈/.test(t)&&sz>=5&&v>=5)v=v/sz;o.q=sbQT(f,v);if(o.ga!==false)sbAutoOne(o,true);sbSave();sbMealsUI()}
 function sbAutoG(k,q,it){const key=SBF[k]&&SBF[k].k;if(!key||!it)return {};const m=Math.max(.25,Math.round(sbQty(q,nm(it[2]))*4)/4),o={};
 if(SBG2[key]){o[SBG2[key]]=m;if(key=='meat'&&/متوسط|عالي/.test(it[1]||''))o.fat=m;return o}
 [['c','starch',3],['p','meat',4],['f','fat',5]].forEach(a=>{const v=Math.round((nm(it[a[2]])||0)*m/SBEQ[a[0]]);if(v>0)o[a[1]]=v});return o}
@@ -642,7 +655,7 @@ rs.forEach((r,j)=>{o+=`<tr${bk()}>${its.length||j?'':`<td rowspan="${n}" style="
 function sbDoc1(h2,th,td,mt){const p=sbP,k=sbK(),m=p.mac,d=sbCalcData();let o='';
 if(p.calc.pdf=='1'&&d.T){const r=Math.round;o+=`<div data-bk="1" style="margin-top:12px;border:1px solid #bbb;border-radius:10px;padding:10px;font-size:15px;background:#FFF8EE"><b>احتياجك اليومي:</b> ${d.bmr?'BMR '+r(d.bmr)+' · ثبات الوزن '+r(d.tdee)+' · ':''}الهدف: <b>${d.T}</b> سعرة · دهون ${r(d.fG)}غ · بروتين ${r(d.pG)}غ · كارب ${r(d.cG)}غ</div>`;
 if(d.rows)o+=h2('الحصص اليومية')+`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tr>${['المجموعة','الحصص','كارب','بروتين','دهون','سعرات'].map(x=>`<th style="${th}">${x}</th>`).join('')}</tr>${d.rows.map(x=>`<tr><td style="${td}${mt}">${SBGN[x.g]}</td>${[Math.round(x.s*10)/10,r(x.c),r(x.p),r(x.f),r(x.k)].map(v=>`<td style="${td}text-align:center">${v}</td>`).join('')}</tr>`).join('')}</table>`}
-else if(k.cal&&[m.k,m.p,m.c,m.f].some(x=>String(x).trim()))o+=`<div data-bk="1" style="margin-top:12px;border:1px solid #bbb;border-radius:10px;padding:10px;font-size:15px;background:#FFF8EE"><b>الأهداف اليومية:</b> ${[['k','سعرات'],['p','بروتين (غ)'],['c','كارب (غ)'],['f','دهون (غ)']].filter(a=>String(m[a[0]]).trim()).map(a=>a[1]+': '+esc(m[a[0]])).join(' · ')}</div>`;
+
 const r2=p.rec.filter(x=>x.n.trim()&&!p.mt[x.m===''?-1:+x.m]);if(k.rec&&r2.length)o+=h2('وصفات مقترحة')+r2.map((x,i)=>`<div${i?' data-bk="1"':''}>${sbRc(x)}</div>`).join('');return o}
 function sbDoc2(h2,th,td,mt){const p=sbP,k=sbK(),f=p.fu;let a='',b='';
 if(p.wk.some(x=>x))a=h2('تنظيم الأسبوع')+`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tr>${SBD.map(d=>`<th style="${th}">${d}</th>`).join('')}</tr><tr>${p.wk.map(x=>`<td style="${td}text-align:center">${esc(x)}</td>`).join('')}</tr></table>`;
@@ -677,7 +690,7 @@ ${sbWk()}<div class="card"><b>💪 جدول التمارين</b><div class="sbt"
 ${sbFU()}${sbMs()}${sbAdj()}<div class="card"><b>📝 ملاحظات ونصائح</b><textarea data-g="gnote" style="direction:rtl;min-height:90px">${esc(p.gnote)}</textarea></div>
 <div class="card"><button class="b" onclick="sbPDF()">⬇️ تحميل PDF</button><span class="mu" id="sb_pdfm"></span></div>`;
 v.oninput=e=>{const t=e.target,a=t.dataset;if(a.it!=null){const q=a.it.split('.'),o=q.length>2?sbP.mt[q[0]].items[q[1]].alts[q[2]]:sbP.mt[q[0]].items[q[1]];o[a.c]=t.value;if((a.c=='q'||a.c=='n')&&o.ga!==false&&sbAutoOne(o,a.c=='q')){const id=q.length>2?a.it:a.it+'.-1',ch=document.querySelector('[data-ch="'+id+'"]');if(ch)ch.outerHTML=sbChips(o.g,id);sbRem()}}else if(a.gs!=null){const o=sbObj(a.gs),v=nm(t.value);o.g=o.g||{};o.ga=false;o.g[a.gk]=v==null?0:v;sbRem()}else if(a.mn!=null){sbP.mt[a.mn].n=t.value;sbSel()}else if(a.w!=null){sbP.work[a.w][a.c]=t.value;if(a.c=='d')sbSel()}else if(a.ck)sbP.chk[a.ck]=t.checked;else if(a.cc!=null){sbP.calc[a.cc]=t.type=='checkbox'?(t.checked?'1':''):t.value;sbCalcRes()}else if(a.ms!=null)sbP.ms[a.ms][a.c]=t.value;else if(a.md)sbP.msd[a.md]=t.value;else if(a.mc)sbP.mac[a.mc]=t.value;else if(a.r!=null)sbP.rec[a.r][a.c]=t.value;else if(a.wk!=null)sbP.wk[a.wk]=t.value;else if(a.fm){const m=sbP.fu.meas.filter(x=>x!=a.fm);if(t.checked)m.push(a.fm);sbP.fu.meas=m}else if(a.f)sbP.fu[a.f]=t.value;else if(a.i)sbP.info[a.i]=t.value;else if(a.g)sbP[a.g]=t.value;else return;if(t.tagName=='TEXTAREA')sbAuto(t);sbSoon()};
-v.onchange=e=>{if(e.target.dataset.g=='pkg'){sbFit();sbSave();sbPlanUI(v)}};
+v.onchange=e=>{const d=e.target.dataset;if(d.g=='pkg'){sbFit();sbSave();sbPlanUI(v)}else if(d.it!=null&&d.c=='q')sbQFix(e.target)};
 sbTables();sbPick();sbPickE();sbRecUI();sbCalcRes()}
 function sbTables(){const p=sbP;
 sbMealsUI();
@@ -691,7 +704,7 @@ function sbDelW(){if(sbP.work.length>1){sbP.work.pop();sbSave();sbTables()}}
 const sbDays=()=>[...document.querySelectorAll('.sbdy:checked')].map(c=>+c.value);
 function sbPick(){const q=V('sb_pq');$('sb_pr').innerHTML=sbItems(+$('sb_pc').value).map((r,i)=>[r,i]).filter(a=>!q||a[0][0].includes(q)).map(a=>`<button class="b s" onclick="sbAddF(${a[1]})">${esc(a[0][0])}</button>`).join('')||'ما في نتائج'}
 function sbAddF(i){const it=sbItems(+$('sb_pc').value)[i],m=sbP.mt[+$('sb_pm').value],q=V('sb_pn');if(!m){$('sb_pmsg').textContent='اختاري وجبة';return}
-const qn=nm(q),gt=qn!=null?fGr({n:it[0],sz:it[2]},qn):'',qt=q?(qn!=null&&gt?qn+' حصة '+gt:q):'',t=$('sb_pt').value;
+const ff=foods().find(x=>String(x.id)==String(it[7]))||{n:it[0],sz:it[2]},qn=nm(q),qt=(!q.trim()||qn!=null)?sbQT(ff,qn!=null?qn:1):q,t=$('sb_pt').value;
 if(t===''){m.items.push({n:it[0],q:qt,alts:[],g:sbAutoG(+$('sb_pc').value,q,it),ga:true});$('sb_pmsg').textContent='✔ انضاف \"'+it[0]+'\" كصنف'}else{const o=m.items[+t];if(!o){$('sb_pmsg').textContent='اختاري الصنف';return}o.alts.push({n:it[0],q:qt,g:sbAutoG(+$('sb_pc').value,q,it),ga:true});$('sb_pmsg').textContent='✔ انضاف \"'+it[0]+'\" كبديل لـ '+(o.n||'الصنف')}
 sbSave();sbMealsUI()}
 function sbPickE(){const mu=$('sb_wm').value,q=V('sb_wq').toLowerCase();$('sb_wr').innerHTML=exs().filter(x=>(!mu||x.mus==mu)&&(!q||((x.ar||'')+(x.en||'')).toLowerCase().includes(q))).map(x=>`<button class="b s" onclick="sbAddE('${x.id}')">${esc(x.ar)}${x.mus?' · '+esc(x.mus):''}</button>`).join('')||'<span class="mu">مكتبة التمارين فاضية أو ما في نتائج.</span>'}
@@ -715,7 +728,7 @@ let s1=head+(inf.length?`<table style="width:100%;border-collapse:collapse;margi
 if(nr.length){s1+=sbMealDoc(nr,h2,th,td,mt);if(p.nnote.trim())s1+=`<div data-bk="1" style="margin-top:12px;border:1px solid #bbb;border-radius:10px;padding:10px;font-size:15px;line-height:1.7"><b>ملاحظات غذائية:</b><br>${pv(p.nnote)}</div>`}
 const x1=sbDoc1(h2,th,td,mt);s1+=x1;if(nr.length||inf.length||x1)out.push(`<div style="${C}">${s1}</div>`);
 const x2=sbDoc2(h2,th,td,mt);if(wr.length||p.gnote.trim()||x2[0]||x2[1]||x2[2]){let s2=head+x2[0];if(wr.length)s2+=h2('جدول التمارين')+`<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tr>${[['اليوم',90]].concat(sbW().map(c=>[SBWH[c],{f:130,e:270,q:150,s:130,wt:110,n:0}[c]])).map(a=>`<th style="${th}${a[1]?'width:'+a[1]+'px':''}">${a[0]}</th>`).join('')}</tr>${wr.map((r,i)=>`<tr${i?' data-bk="1"':''}><td style="${td}${mt}">${esc(r.d)}</td>${sbW().map(k=>`<td style="${td}">${pv(r[k]||'')}</td>`).join('')}</tr>`).join('')}</table>`;
-s2+=x2[1]+x2[2];if(p.gnote.trim())s2+=h2('ملاحظات ونصائح')+`<div data-bk="1" style="border:1px solid #bbb;border-radius:10px;padding:12px;font-size:16px;line-height:1.8">${pv(p.gnote)}</div>`;out.push(`<div style="${C}">${s2}</div>`)}
+s2+=x2[2];if(p.gnote.trim())s2+=h2('ملاحظات ونصائح')+`<div data-bk="1" style="border:1px solid #bbb;border-radius:10px;padding:12px;font-size:16px;line-height:1.8">${pv(p.gnote)}</div>`;s2+=x2[1];out.push(`<div style="${C}">${s2}</div>`)}
 return out}
 async function sbFonts(){try{await new Promise(r=>{const l=$('sbfont');if(!l||l.sheet)return r();l.addEventListener('load',r);l.addEventListener('error',r);setTimeout(r,3500)});await Promise.race([Promise.all(['400','600','700','800'].map(w=>document.fonts.load(w+' 16px Cairo','مرحبا Abc 123'))),new Promise(r=>setTimeout(r,4000))]);await document.fonts.ready}catch(e){}}
 async function sbPre(){const u=[];sbP.rec.forEach(r=>{const x=sbRF(r);if(x.img)u.push(x.img)});await Promise.all(u.map(t=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=t})))}
