@@ -130,7 +130,15 @@ const recs=()=>{let r=DB.get('nut_recipes',null);if(!r){r=SAMPLE;DB.set('nut_rec
 const plan=()=>DB.get('nut_plan',{});
 const pi=t=>(t||'').split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]);
 function nTab(t){nt=t;render()}
-function rdImg(f,max,cb,q){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;{const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height)}cb(c.toDataURL('image/jpeg',q||.7))};i.src=r.result};r.readAsDataURL(f)}
+/* رفع الصور إلى Supabase Storage وحفظ الرابط فقط */
+async function upData(d){const blob=await (await fetch(d)).blob();const path=uidS+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+(blob.type.split('/')[1]||'jpg');
+const r=await sb.storage.from('images').upload(path,blob,{contentType:blob.type,cacheControl:'31536000'});if(r.error)throw r.error;return sb.storage.from('images').getPublicUrl(path).data.publicUrl}
+async function upImg(d){if(!sb||!uidS)return d;const w=document.createElement('div');w.textContent='جاري رفع الصورة…';w.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:18px';document.body.appendChild(w);
+try{return await upData(d)}catch(e){console.error(e);w.textContent='تعذّر رفع الصورة، ستُحفظ على هذا الجهاز مؤقتاً';await new Promise(r=>setTimeout(r,2500));return d}finally{w.remove()}}
+/* نقل الصور القديمة (base64) إلى التخزين */
+async function migImg(v,st){if(typeof v=='string'){if(!v.startsWith('data:image/')||st.fail)return v;try{const u=await upData(v);st.n++;return u}catch(e){console.error(e);st.fail=true;return v}}
+if(v&&typeof v=='object'){for(const k of Object.keys(v))v[k]=await migImg(v[k],st)}return v}
+function rdImg(f,max,cb,q){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;{const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height)}upImg(c.toDataURL('image/jpeg',q||.7)).then(cb)};i.src=r.result};r.readAsDataURL(f)}
 function pickR(el){if(el.files[0])rdImg(el.files[0],420,u=>PHR=u)}
 function saveProf(){const o={};['a','sex','h','w','act','gt','goal','k','p','c','f','pk'].forEach(i=>o[i]=V('np_'+i));{const am=Math.abs(nm(V('np_adja'))||0);o.adj=am?String((V('np_adjd')=='cut'?-1:1)*am):''}DB.set('nut_profile',o);msg='تم حفظ الملف الغذائي.';render()}
 const GT={keep:['الحفاظ على الوزن',0],cut1:['نزول خفيف (−250)',-250],cut2:['نزول متوسط (−500)',-500],cut3:['نزول سريع (−750)',-750],gain1:['زيادة خفيفة (+250)',250],gain2:['زيادة متوسطة (+500)',500]};
@@ -319,7 +327,7 @@ x3:[{h:[50,16],l:[[[50,24],[50,52],[50,72],[50,90],[58,90]],[[50,28],[52,54]]],d
 x4:[{g:90,h:[22,50],l:[[[30,56],[64,70],[78,88],[92,76]],[[30,56],[30,88]]]},{g:90,h:[22,72],l:[[[30,76],[64,80],[78,88],[92,80]],[[30,76],[38,82],[30,88]]]}],
 x5:[{h:[50,16],l:[[[50,24],[50,56]],[[50,56],[42,90]],[[50,56],[58,90]],[[50,28],[38,52]],[[50,28],[62,52]]],d:[[34,52,42,52],[58,52,66,52]]},{h:[50,16],l:[[[50,24],[50,56]],[[50,56],[42,90]],[[50,56],[58,90]],[[50,28],[22,30]],[[50,28],[78,30]]],d:[[22,26,22,34],[78,26,78,34]]}],
 x6:[{g:90,h:[18,62],l:[[[28,66],[58,72],[88,84]],[[28,66],[28,86],[40,86]]]}]};
-function figSvg(id){const F=FIG[id];if(!F)return '';const t=(f,ox)=>`<g transform="translate(${ox},0)"><line x1="4" x2="96" y1="${f.g||92}" y2="${f.g||92}" stroke="var(--bd)" stroke-width="2"/>${f.l.map(p=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--acx)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}<circle cx="${f.h[0]}" cy="${f.h[1]}" r="7" fill="var(--ac)" stroke="var(--acx)" stroke-width="2"/>${(f.d||[]).map(d=>`<line x1="${d[0]}" y1="${d[1]}" x2="${d[2]}" y2="${d[3]}" stroke="var(--tx)" stroke-width="5" stroke-linecap="round"/>`).join('')}</g>`;
+function figSvg(id){return '';const F=FIG[id];if(!F)return '';const t=(f,ox)=>`<g transform="translate(${ox},0)"><line x1="4" x2="96" y1="${f.g||92}" y2="${f.g||92}" stroke="var(--bd)" stroke-width="2"/>${f.l.map(p=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--acx)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}<circle cx="${f.h[0]}" cy="${f.h[1]}" r="7" fill="var(--ac)" stroke="var(--acx)" stroke-width="2"/>${(f.d||[]).map(d=>`<line x1="${d[0]}" y1="${d[1]}" x2="${d[2]}" y2="${d[3]}" stroke="var(--tx)" stroke-width="5" stroke-linecap="round"/>`).join('')}</g>`;
 return `<svg viewBox="0 0 ${F.length>1?220:110} 100" style="width:100%;max-width:340px;background:var(--bg);border-radius:12px;margin:6px 0">${F.map((f,i)=>t(f,i*110)).join('')}</svg><br><small class="mu">${F.length>1?'الرسم الأيسر: البداية، والأيمن: النهاية':'وضعية الثبات'}</small>`}
 const lines=t=>(t||'').split('\n').filter(Boolean);
 function exCard(x){return `<details class="card"${OPENX==x.id?' open':''}><summary>${x.img?`<img class="rim" src="${x.img}" alt="">`:'💪'} <b>${esc(x.ar)}</b> <small>${esc(x.en)}</small><br><small>${esc(x.mus)} · ${esc(x.sr)} · ${esc(x.lvl)}</small></summary>
@@ -420,7 +428,7 @@ el.querySelector('svg').innerHTML=g;
 if(el._ph!==ph){el._ph=ph;const S=lines(x.steps),cp=[S[1]||S[0]||'',S[2]||S[1]||S[0]||'','ثبّتي لحظة وركّزي على '+(x.mus||'العضلة المستهدفة')+'.',S[3]||'نزّلي ببطء خلال ٣ ثواني مع التحكم بالحركة.'],c=el.querySelector('.vcap');c.className='vcap'+(ph==3?' dn':'');c.innerHTML='<b>'+VPH[ph]+'</b> '+esc(cp[ph])}}
 function vidLoop(n){const dt=Math.min(.1,(n-(vidLoop.l||n))/1000);vidLoop.l=n;document.querySelectorAll('.vp').forEach(el=>{if(!el.offsetParent)return;if(el._pl!==false)el._t=(el._t||0)+dt*(el._sp||1);try{vidDraw(el)}catch(e){}});requestAnimationFrame(vidLoop)}
 requestAnimationFrame(vidLoop);
-const vidBlock=x=>`<div class="vp" data-x="${x.id}"><b>🎬 فيديو الأداء</b><svg viewBox="0 0 400 270" style="width:100%;background:var(--bg);border-radius:12px;margin-top:6px"></svg><div class="vcap"></div><div><button class="b s" onclick="vidPP(this)">⏸ إيقاف</button><button class="b s" onclick="vidSp(this)">السرعة ×١</button></div><small class="mu">الحركة توضيحية لنوع التمرين، والأرقام والخطوات من بيانات التمرين.</small></div>`;
+const vidBlock=x=>'';
 function vidPP(b){const e=b.closest('.vp');e._pl=e._pl===false;b.textContent=e._pl===false?'▶ تشغيل':'⏸ إيقاف'}
 function vidSp(b){const e=b.closest('.vp');e._sp=e._sp==.5?1:.5;b.textContent='السرعة ×'+(e._sp==.5?'٠٫٥':'١')}
 const vidText=x=>`<b>خطوات الأداء</b><ol>${lines(x.steps).map(s=>`<li>${esc(s)}</li>`).join('')}</ol><b>الأخطاء الشائعة</b><ul>${lines(x.mist).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
@@ -618,7 +626,7 @@ return `<h2>أهلاً رانيا 🌷</h2><p class="mu">${d}</p>
 /* ===== الدخول والمزامنة (Supabase) ===== */
 async function pull(){if(dirty.size)await flush();const r=await sb.from('kv').select('key,value');if(r.error){syncMsg='تعذر الاتصال بالخادم، تعملين على النسخة المحلية.';return}
 if(!r.data.length){for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(P)&&k!=P+'pin')dirty.add(k.slice(P.length))}await flush();return}
-r.data.forEach(x=>{try{localStorage.setItem(P+x.key,JSON.stringify(x.value))}catch(e){}});S=DB.get('settings',{});theme()}
+const st={n:0,fail:false};for(const x of r.data){const before=st.n;x.value=await migImg(x.value,st);if(st.n>before){const u=await sb.from('kv').upsert([{user_id:uidS,key:x.key,value:x.value}],{onConflict:'user_id,key'});if(u.error)console.error(u.error)}try{localStorage.setItem(P+x.key,JSON.stringify(x.value))}catch(e){}}S=DB.get('settings',{});theme()}
 function loginUI(m){$('app').innerHTML=`<div id="lk"><div class="card"><div style="font-size:34px">🔐</div><h2>Rania Life &amp; Creator Hub</h2><label>البريد الإلكتروني<input id="lg_em" type="email" autocomplete="username"></label><label>كلمة المرور<input id="lg_pw" type="password" autocomplete="current-password"></label><p class="mu">${m||''}</p><button class="b" onclick="doLogin()">دخول</button></div></div>`}
 async function doLogin(){const r=await sb.auth.signInWithPassword({email:V('lg_em'),password:$('lg_pw').value});if(r.error)return loginUI('البريد أو كلمة المرور غير صحيحة.');uidS=r.data.user.id;await pull();render()}
 async function logout(){await sb.auth.signOut();uidS=null;Object.keys(localStorage).filter(k=>k.startsWith(P)).forEach(k=>localStorage.removeItem(k));loginUI()}
