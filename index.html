@@ -805,5 +805,89 @@ catch(err){if(host.parentNode)host.remove();m.textContent=' تعذّر التح�
 
 theme();boot();
 </script>
+<script>
+/* ===== فيديو الشرح المتحرك ===== */
+function vdKit(){
+const P={ /* start , end : hip, shoulder, foot, hand */
+stand:[190,145,190,75,190,240,192,148]};
+const S=P.stand,sq=[160,190,200,132,190,240,245,140],lie=[180,232,110,232,230,238,175,238],row=[165,155,228,125,190,240,228,197],seat=[180,190,180,120,235,240,200,185];
+const set=(a,o)=>{const r=a.slice();for(const k in o)r[k]=o[k];return r},hd=(a,x,y)=>set(a,{6:x,7:y});
+const R=[
+[/سوبرمان|انبطاح/i,[180,232,250,232,82,236,318,232],[180,232,246,204,84,214,312,188]],
+[/مستلقية.*ترايسبس|ترايسبس مستلقية/i,hd(lie,75,212),hd(lie,112,159)],
+[/على الطاولة/i,[180,180,245,140,105,235,270,160],[190,185,260,152,105,235,270,160]],
+[/plank|بلانك/i,[182,207,250,195,100,235,285,236],[182,204,250,193,100,235,285,236]],
+[/pull-?up|عقلة|جسم حر/i,[190,172,195,102,185,240,200,30],[185,122,190,52,180,190,200,30]],
+[/step|ستيب أب/i,[170,145,175,75,215,200,178,148],[215,105,215,35,215,200,218,108],{f2:[[160,240],[205,197]],box:1}],
+[/lunge|طعن/i,S,[190,185,190,115,240,240,192,188],{f2:[[182,240],[125,236]]}],
+[/push-?up|^الضغط|ضغط على|ضغط بحبل/i,[180,202,247,182,105,235,250,238],[180,224,247,216,105,235,250,238]],
+[/leg curl|تكوير خلفي/i,[170,180,170,110,265,190,192,175],[170,180,170,110,192,238,192,175]],
+[/extension.*leg|leg ext|تمديد الساق/i,[170,180,170,110,215,238,190,178],[170,180,170,110,267,182,190,178]],
+[/calf|سمانة/i,S,[190,131,190,61,190,232,192,134]],
+[/thrust|bridge|جسر|هيب/i,lie,set(lie,{0:172,1:200})],
+[/bicycle|reverse|بايسكل|كرنش أرجل/i,set(lie,{4:250,5:195,6:95,7:215}),set(lie,{0:176,1:226,4:185,5:178,6:95,7:215})],
+[/crunch|كرنش/i,hd(lie,92,222),[180,232,122,200,230,238,106,190]],
+[/fly|رفرفة صدر|تعانق/i,hd(lie,180,222),hd(lie,115,163)],
+[/chest|floor press|ضغط صدر|صدر/i,hd(lie,130,195),hd(lie,116,160)],
+[/rear|face pull|خلفية|للأمام/i,hd(row,232,197),hd(row,270,120)],
+[/pull-?down|pullover|سحب لأسفل|بلوفر/i,hd(seat,200,48),hd(seat,212,124)],
+[/row|منشار|سحب من|سحب بال|سحب جالسة|سحب بحبل المقاومة|سحب جهاز/i,row,hd(row,192,152)],
+[/upright|سحب اكتاف/i,hd(S,195,145),hd(S,202,88)],
+[/lateral|رفرفة جانبية|رفرفة/i,hd(S,208,146),hd(S,262,80),{front:1}],
+[/kickback|دفع للخلف/i,[180,150,240,115,190,240,238,163],[180,150,240,115,190,240,178,122]],
+[/pushdown|دفع للأسفل/i,hd(S,222,100),hd(S,202,147)],
+[/overhead.*(tri|ext)|خلف الرأس/i,hd(S,164,62),hd(S,190,3)],
+[/dip|غطس/i,[175,185,175,115,245,238,150,190],[175,215,175,145,245,238,150,190]],
+[/curl|تكوير/i,hd(S,194,147),hd(S,214,88)],
+[/shoulder|arnold|press|دفع/i,hd(S,208,72),hd(S,196,3)],
+[/deadlift|ديدلفت|رفعة رومانية/i,hd(S,194,147),[160,156,225,126,190,240,222,196]],
+[/squat|سكوات/i,hd(S,215,110),sq]];
+const find=x=>R.find(r=>r[0].test(x.en||''))||R.find(r=>r[0].test(x.ar||''));
+function ik(a,b,l1,l2,s){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,m=l1+l2-.5;if(d>m){b=[a[0]+dx/d*m,a[1]+dy/d*m];d=m}const t=Math.acos(Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d)))),k=Math.atan2(dy,dx)+s*t;return[[a[0]+l1*Math.cos(k),a[1]+l1*Math.sin(k)],b]}
+const ln=(p,w,c)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const names=['وضعية البداية','الحركة ⬆','اثبتي وشدّي','ارجعي ببطء ⬇'],D=[1.6,1.4,1,3];
+function frame(x,T){const r=find(x),o=r[3]||{};let t=T%7,i=0;while(i<3&&t>=D[i])t-=D[i++];const u=t/D[i],e=u*u*(3-2*u),p=i==0?0:i==1?e:i==2?1:1-e;
+const v=r[1].map((a,j)=>a+(r[2][j]-a)*p),hip=[v[0],v[1]],sh=[v[2],v[3]],ft=[v[4],v[5]],hand=[v[6],v[7]];
+const f2=o.f2?[0,1].map(j=>o.f2[0][j]+(o.f2[1][j]-o.f2[0][j])*p):o.front?[380-ft[0],ft[1]]:[ft[0]+14,ft[1]];
+const h2=o.front?[380-hand[0],hand[1]]:[hand[0]-7,hand[1]-3];
+const leg=(f,s)=>[hip,...ik(hip,f,50,48,s)],arm=(h,s)=>[sh,...ik(sh,h,38,36,s)];
+const L=leg(ft,o.front?-1:-1),L2=leg(f2,o.front?1:-1),A=arm(hand,o.front?-1:1),A2=arm(h2,1);
+const dx=sh[0]-hip[0],dy=sh[1]-hip[1],n=Math.hypot(dx,dy)||1,hx=sh[0]+dx/n*24,hy=sh[1]+dy/n*24;
+const eq=(x.eq||[]).join(' ');let g=`<line x1="10" y1="246" x2="390" y2="246" stroke="#bbb" stroke-width="2"/>`;
+if(o.box)g+=`<rect x="200" y="204" width="70" height="42" rx="4" fill="#C6EBF1"/>`;
+g+=ln(L2,13,'#7a9c34')+ln(A2,8,'#d9a577')+ln([hip,sh],25,'#FDAEC1')+ln(L,15,'#A1CA49')+`<circle cx="${hx}" cy="${hy}" r="17" fill="#4a2c20"/><circle cx="${hx+4}" cy="${hy+2}" r="13" fill="#f2c6a0"/>`+ln(A,9,'#f2c6a0');
+const hs=[A[2],...(o.front?[A2[2]]:[])];
+if(/حبال/.test(eq))g+=hs.map(h=>ln([[L[2][0],L[2][1]],h],4,'#ff9800')).join('');
+if(/دمبل/.test(eq))g+=hs.map(h=>ln([[h[0]-10,h[1]],[h[0]+10,h[1]]],5,'#555')+ln([[h[0]-10,h[1]-6],[h[0]-10,h[1]+6]],6,'#333')+ln([[h[0]+10,h[1]-6],[h[0]+10,h[1]+6]],6,'#333')).join('');
+if(/البار/.test(eq))g+=`<circle cx="${A[2][0]}" cy="${A[2][1]}" r="15" fill="#444"/><circle cx="${A[2][0]}" cy="${A[2][1]}" r="4" fill="#ddd"/>`;
+g+=`<rect x="120" y="255" width="160" height="28" rx="14" fill="#C6EBF1"/><text x="200" y="274" text-anchor="middle" font-size="15" font-weight="700" fill="#222">${names[i]}</text>`;
+if(i==3)g+=`<circle cx="370" cy="28" r="19" fill="#e53935"/><text x="370" y="36" text-anchor="middle" font-size="22" fill="#fff">${Math.min(3,1+Math.floor(u*3))}</text>`;
+return{g,i}}
+const st={play:1,slow:0,T:0,last:0};
+function player(x){if(!find(x))return '<p>ما في رسم متحرك لهذا التمرين، أضيفي رابط فيديو أو صورة.</p>';
+return `<div data-vd="${x.id}"><svg viewBox="0 -30 400 320" style="width:100%;max-width:420px;background:#FFF8EE;border-radius:14px;display:block;margin:6px auto"></svg><p data-cap style="text-align:center;font-weight:700;min-height:3em"></p><div style="text-align:center"><button type="button" class="b s" data-act="play">⏯ تشغيل / إيقاف</button> <button type="button" class="b s" data-act="slow">🐢 بطيء / عادي</button></div></div>`}
+function run(get){document.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(a)st[a]^=1});
+const lines=t=>(t||'').split('\n').filter(Boolean);
+(function loop(now){now=now||0;if(st.play)st.T+=Math.min(.1,(now-st.last)/1000)*(st.slow?.5:1);st.last=now;
+document.querySelectorAll('[data-vd]').forEach(el=>{if(!el.offsetParent)return;const x=get(el.dataset.vd);if(!x||!find(x))return;const f=frame(x,st.T),s=lines(x.steps);el.querySelector('svg').innerHTML=f.g;const c=s[[0,1,1,2][f.i]]||s[s.length-1]||'';const q=el.querySelector('[data-cap]');if(q.textContent!=c)q.textContent=c});
+requestAnimationFrame(loop)})(0)}
+return{player,run}}
+const VD=vdKit();
+const vdEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function vdBody(x){const li=t=>(t||'').split('\n').filter(Boolean).map(s=>`<li>${vdEsc(s)}</li>`).join('');
+return `${x.img?`<img src="${x.img}" alt="" style="max-width:100%;border-radius:12px;display:block;margin:6px auto">`:''}<b>▶ فيديو الأداء</b>${VD.player(x)}<b>طريقة الأداء</b><ol>${li(x.steps)}</ol><b style="color:#d32f2f">⚠ الأخطاء الشائعة</b><ul>${li(x.mist)}</ul>${/^https?:\/\//.test(x.vid||'')?`<p><a href="${vdEsc(x.vid)}" target="_blank" rel="noopener">فيديو مرجعي خارجي</a></p>`:''}`}
+function vdImg(id,v){DB.set('wo_ex',exs().map(e=>e.id==id?{...e,img:v}:e));render()}
+exCard=function(x){return `<details class="card" data-x="${x.id}" ontoggle="vdOpen(this)"><summary>${x.img?`<img class="rim" src="${x.img}" alt="">`:'💪'} <b>${esc(x.ar)}</b> <small>${esc(x.en)}</small><br><small>${esc(x.mus)} · ${esc(x.sr)} · ${esc(x.lvl)}</small></summary><div></div></details>`};
+function vdOpen(d){const b=d.lastElementChild,x=exs().find(e=>e.id==d.dataset.x);b.innerHTML=d.open?`${vdBody(x)}<label>📷 ${x.img?'تغيير':'تحميل'} صورة التمرين<input type="file" accept="image/*" onchange="if(this.files[0])rdImg(this.files[0],420,u=>vdImg('${x.id}',u))"></label>${x.img?`<button class="b s" onclick="vdImg('${x.id}','')">حذف الصورة</button>`:''}<button class="b s" onclick="WE='${x.id}';WPH=null;render();window.scrollTo(0,0)">تعديل</button><button class="b s" onclick="delEx('${x.id}')">حذف</button>`:''}
+function vdPlan(){const t=sbP.work.map(r=>r.e||'').join('\n').split('\n').map(s=>s.replace(/^•\s*/,'').trim());return exs().filter(x=>t.includes(x.ar))}
+function vdCard(){const h=$('sbwt');if(!h||!sbP)return;let c=$('vdplan');if(!c){c=document.createElement('div');c.id='vdplan';c.className='card';h.parentNode.insertBefore(c,h.nextSibling)}
+const L=vdPlan();c.innerHTML=`<b>🎬 فيديوهات تمارين المشتركة</b>${L.map(x=>`<details class="card" ontoggle="this.lastElementChild.innerHTML=this.open?vdBody(exs().find(e=>e.id=='${x.id}')):''"><summary>▶ ${vdEsc(x.ar)}</summary><div></div></details>`).join('')||'<p class="mu">أضيفي تمارين من المكتبة للجدول لتظهر هون.</p>'}${L.length?'<button class="b" onclick="vdExport()">⬇ ملف الفيديوهات للمشتركة</button>':''}`}
+const vdT=sbTables;sbTables=function(){vdT.apply(this,arguments);vdCard()};
+function vdExport(){const L=vdPlan(),S='<'+'/script>';
+const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تمارين ${vdEsc(sbP.name)}</title><style>body{font-family:Cairo,Tahoma,sans-serif;max-width:600px;margin:auto;padding:12px;background:#fff;color:#222}details{border:2px solid #FDAEC1;border-radius:14px;padding:12px;margin:10px 0}summary{font-weight:800}button{background:#C6EBF1;border:0;border-radius:10px;padding:8px 14px;font:inherit}</style></head><body><h2>Rania Enbeh — تمارين ${vdEsc(sbP.name)}</h2>${L.map(x=>`<details><summary>${vdEsc(x.ar)} · ${vdEsc(x.sr)}</summary>${vdBody(x)}</details>`).join('')}<script>const D=${JSON.stringify(L).replace(/</g,'\\u003c')};(${vdKit.toString()})().run(id=>D.find(e=>e.id==id));${S}</body></html>`;
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='تمارين-'+(sbP.name||'مشتركة')+'.html';document.body.appendChild(a);a.click();a.remove()}
+VD.run(id=>exs().find(e=>e.id==id));
+render();
+</script>
 </body>
 </html>
