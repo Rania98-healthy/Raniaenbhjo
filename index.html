@@ -45,6 +45,20 @@ textarea{min-height:120px;direction:ltr}
 .sbt{overflow-x:auto}.sbt table{min-width:780px;table-layout:fixed}.sbt th{background:var(--ac);color:#3b2f33;font-size:13px;border:1px solid var(--bd)}.sbt td{padding:2px;border:1px solid var(--bd);vertical-align:top}.sbt td.mc{background:var(--ac2);width:92px}.sbt td.mc input{margin:0;font-weight:700;text-align:center;background:transparent;color:#3b2f33;border:0;padding:6px 2px}.sbt textarea{min-height:56px;margin:0;border:0;direction:rtl;font-size:13px;resize:none;overflow:hidden;background:var(--card)}.sbt td.fn{text-align:right;font-size:13px}
 .vcap{font-size:14px;line-height:1.7;margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--bg)}.vcap.dn{background:#fdecea;color:#b3261e}.exi{width:100%;max-width:340px;border-radius:12px;margin:6px 0;display:block}a.b{text-decoration:none;display:inline-block}.exr{display:flex;gap:10px;border-top:1px solid var(--bd);padding:8px 0}.exs{width:96px;flex:none;text-align:center}.exs img{width:96px;height:96px;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}.exr ol,.exr ul{margin:2px 0;padding-inline-start:18px;font-size:13px}.vm{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;overflow:auto;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px))}.vmc{max-width:560px;margin:0 auto}
 html,body,body *{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+.bkc{display:flex;gap:12px;align-items:center}.bkc img,.bkc .bkn{width:64px;height:88px;border-radius:8px;object-fit:cover;background:var(--ac2);flex:none;display:flex;align-items:center;justify-content:center;font-size:28px}
+#bkr{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#bkr.on{display:flex}
+#bkr .tb{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--card);border-bottom:1px solid var(--bd);flex-wrap:wrap}#bkr .tb b{flex:1;min-width:90px;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bkr .tb button,#bkbar button,#bkpl button{border:0;background:var(--ac2);color:#3b2f33;border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;cursor:pointer}
+#bkv{flex:1;overflow:auto;background:#8a8a8a;-webkit-overflow-scrolling:touch;text-align:center;padding:8px 0}
+#bkw{position:relative;display:inline-block;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35);direction:ltr;text-align:left}
+#bkw canvas{display:block}.bkt{position:absolute;inset:0;overflow:hidden;line-height:1}.bkt span,.bkt br{color:transparent;position:absolute;white-space:pre;transform-origin:0 0;cursor:text}.bkt ::selection{background:rgba(60,120,255,.35)}
+.bkh{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}.bkh i{position:absolute;border-radius:2px}
+.bkm{position:absolute;pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #999;font-size:12px;line-height:20px;text-align:center;cursor:pointer;z-index:3}
+#bkbar{position:fixed;left:0;right:0;bottom:0;z-index:62;display:none;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd)}#bkbar.on{display:flex}
+#bkbar .cl{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #aaa}
+#bkpl{position:fixed;left:0;right:0;bottom:0;z-index:61;display:none;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);font-size:13px}#bkpl.on{display:flex}
+#bksh{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4);display:none;align-items:flex-end}#bksh.on{display:flex}#bksh>div{width:100%;max-height:82vh;overflow:auto;background:var(--card);color:var(--tx);border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+#bksh textarea{direction:rtl;min-height:90px}.bkq{background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.7}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -75,6 +89,7 @@ const SECS=[
 {id:'so',t:'إدارة السوشال ميديا',ic:'📱',ph:3,subs:['تقويم المحتوى الأسبوعي والشهري','الفيديوهات وحالاتها ومنصات النشر','تحليل الأداء (إدخال يدوي)','مقارنة TEMU والمحتوى الشخصي']},
 {id:'te',t:'TEMU والمكافآت',ic:'🎁',ph:3,subs:['رصيد الذهب وسجل العمليات','الحملات الترويجية','CodeLink','دعوات المؤثرين','التعاونات المدفوعة','العينات المجانية','قائمة الأمنيات والأولويات']},
 {id:'rp',t:'التقارير والإحصائيات',ic:'📊',ph:4,subs:['التقارير الأسبوعية','التقارير الشهرية','الأهداف ومؤشرات التقدم','تصدير CSV']},
+{id:'bk',t:'كتب رانيا',ic:'📚',ph:2,subs:[]},
 {id:'sb',t:'المشتركين',ic:'👥',ph:1,subs:[]},
 {id:'st',t:'الإعدادات',ic:'⚙️',ph:1,subs:[]}];
 const PH={1:'المرحلة 1: الهيكل',2:'المرحلة 2: التغذية والرياضة',3:'المرحلة 3: السوشال ميديا وTEMU',4:'المرحلة 4: العادات والتقارير'};
@@ -102,7 +117,7 @@ function settings(){const hasPin=!!DB.get('pin');return `<h2>⚙️ الإعدا
 <button class="b" onclick="saveSet()">حفظ</button><button class="b s" onclick="resetColors()">إعادة الألوان الأصلية</button></div>
 ${sb?`<div class="card"><b>الحساب والمزامنة</b><p class="mu">${esc(syncMsg)||'متصل بحسابك وتتزامن بياناتك تلقائياً بين أجهزتك.'}</p><button class="b s" onclick="logout()">تسجيل الخروج</button></div>`:''}<div class="card"><b>النسخ الاحتياطي</b><p class="mu">اضغطي تصدير ثم انسخي النص واحفظيه. للاستعادة الصقيه واضغطي استيراد. البيانات تُحفظ في هذا المتصفح، فخذي نسخة دورية.</p><button class="b" onclick="exp()">تصدير</button><button class="b s" onclick="imp()">استيراد</button><textarea id="bk" placeholder="النسخة الاحتياطية"></textarea></div>`}
 function render(){if(DB.get('pin')&&!unlocked)return lock();const s=SECS.find(x=>x.id==cur);
-$('app').innerHTML=`<header><button class="ib" onclick="$('dr').classList.add('on')" aria-label="القائمة">☰</button><b>${cur=='home'?'Rania Life &amp; Creator Hub':s.t}</b></header>${drawer()}<main>${cur=='home'?home():cur=='st'?settings():cur=='nut'?nutPage():cur=='wo'?woPage():cur=='sb'?sbPage():cur=='ms'?msPage():cur=='so'?soPage():cur=='te'?tePage():cur=='hb'?hbPage():cur=='rp'?rpPage():secPage(s)}</main>`; msg='';if(cur=='sb')sbMount()}
+$('app').innerHTML=`<header><button class="ib" onclick="$('dr').classList.add('on')" aria-label="القائمة">☰</button><b>${cur=='home'?'Rania Life &amp; Creator Hub':s.t}</b></header>${drawer()}<main>${cur=='home'?home():cur=='st'?settings():cur=='nut'?nutPage():cur=='wo'?woPage():cur=='sb'?sbPage():cur=='bk'?bkPage():cur=='ms'?msPage():cur=='so'?soPage():cur=='te'?tePage():cur=='hb'?hbPage():cur=='rp'?rpPage():secPage(s)}</main>`; msg='';if(cur=='sb')sbMount()}
 /* ===== التغذية والوصفات ===== */
 const nm=x=>{x=String(x==null?'':x).trim();return x===''||isNaN(+x)?null:+x};
 const V=id=>$(id)?$(id).value.trim():'';
@@ -899,6 +914,113 @@ if(!first)pdf.addPage();first=false;const ox=mg+(aw-w*kk)/2;pdf.addImage(c2.toDa
 lk.forEach(l=>{const cy=l.y+l.h/2;if(cy>=a&&cy<b)pdf.link(ox+l.x*kk,mg+(l.y-a)*kk,l.w*kk,l.h*kk,{url:l.u})});lk2.forEach(l=>{const cy=l.y+l.h/2;if(cy>=a&&cy<b)pend.push({p:pdf.getNumberOfPages(),x:ox+l.x*kk,y:mg+(l.y-a)*kk,w:l.w*kk,h:l.h*kk,id:l.id})})}}pend.forEach(q=>{const t=exPg[q.id];if(t){pdf.setPage(q.p);pdf.link(q.x,q.y,q.w,q.h,{pageNumber:t})}});
 host.remove();const fn=(sbP.name||'plan').replace(/[^\w\u0600-\u06FF -]/g,'')+(rec?'-recipes.pdf':'-plan.pdf');let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}if(dl)await dl.save({filename:fn,data:pdf.output('blob')});else pdf.save(fn);m.textContent=' ✔ تم'}
 catch(err){if(host.parentNode)host.remove();m.textContent=' تعذّر التحميل: '+(err&&err.message||'')}}
+
+/* ===== كتب رانيا: رفع PDF وقراءة وتظليل وملاحظات وترجمة واستماع ===== */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let bkMsg='',bkBusy='',B=null,BD=null,BP=1,BZ=1,BC='#fff176',BSEL=null,BTT={tx:'',out:'',hid:''},BTL='',BTX={},bkTok=0,bkTk=0,bkKeep=0,bkLT=null,bkNoTx=false,bkHide=null;
+const books=()=>DB.get('books',[]);
+const bkSave=a=>DB.set('books',a);
+const bkCols=['#fff176','#ffb3c7','#a5e8a5','#9fd8ff'];
+const bkAr=t=>/[\u0600-\u06FF]/.test(t);
+function bkLoad(){return window.pdfjsLib?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob(['importScripts("'+PDFJS+'pdf.worker.min.js")'],{type:'text/javascript'}));ok()}catch(e){no(e)}};s.onerror=()=>no(new Error('تعذر تحميل قارئ الـPDF، تأكدي من الاتصال بالإنترنت.'));document.head.appendChild(s)})}
+/* تخزين ملفات الكتب على الجهاز (IndexedDB) للقراءة السريعة */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('rlh_books',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idbGet(k){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function idbPut(k,v){try{const d=await idb();return await new Promise(ok=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false);t.onabort=()=>ok(false)})}catch(e){return false}}
+async function idbDel(k){try{const d=await idb();await new Promise(ok=>{const t=d.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=()=>ok();t.onerror=()=>ok()})}catch(e){}}
+function bkToast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:calc(60px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:90;background:#333;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;max-width:88vw;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+/* ---- صفحة القسم ---- */
+function bkPage(){const a=books(),m=bkMsg;bkMsg='';
+return `<h2>📚 كتب رانيا</h2>${m?`<div class="card" style="background:var(--ac2)">${esc(m)}</div>`:''}${bkBusy?`<div class="card" style="background:var(--ac2)">${esc(bkBusy)}</div>`:''}
+<div class="card"><b>➕ رفع كتاب</b><p class="mu">ارفعي ملف PDF، وبعدها تقرينه من هون: تظلّلي، تكتبي ملاحظات على نفس الكتاب، تترجمي، وتسمعي القراءة.</p><label>اسم الكتاب (اختياري)<input id="bk_t"></label><label class="b" style="display:inline-block;cursor:pointer;margin:4px 0">📄 اختيار ملف PDF<input type="file" accept="application/pdf,.pdf" style="display:none" onchange="bkAdd(this)"></label></div>
+${a.length?a.map(m=>`<div class="card"><div class="bkc">${m.cover?`<img src="${m.cover}" alt="">`:'<div class="bkn">📖</div>'}<div style="flex:1"><b>${esc(m.title)}</b><div class="mu">${m.pages} صفحة · وصلتي للصفحة ${m.last||1} · ${(m.hl||[]).length} تظليل وملاحظة</div><small class="mu">${m.url?'☁️ محفوظ بحسابك':'📱 على هذا الجهاز فقط'}</small></div></div><button class="b" onclick="bkOpen('${m.id}')">📖 قراءة</button><button class="b s" onclick="bkRn('${m.id}')">✏️ الاسم</button><button class="b s" onclick="bkRm('${m.id}')">🗑 حذف</button></div>`).join(''):'<div class="card"><span class="mu">ما في كتب بعد، ارفعي أول كتاب.</span></div>'}`}
+async function bkCover(doc){try{const pg=await doc.getPage(1),v=pg.getViewport({scale:160/pg.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;return c.toDataURL('image/jpeg',.6)}catch(e){return ''}}
+async function bkUpload(m,f){if(!sb||!uidS)return;for(const b of ['books','images']){try{const p=uidS+'/books/'+m.id+'.pdf';const r=await sb.storage.from(b).upload(p,f,{contentType:'application/pdf',cacheControl:'31536000',upsert:true});if(r.error)throw r.error;m.bucket=b;m.path=p;m.url=sb.storage.from(b).getPublicUrl(p).data.publicUrl;return}catch(e){console.error(e)}}}
+async function bkAdd(inp){const f=inp.files[0],t0=V('bk_t');inp.value='';if(!f)return;if(!/\.pdf$/i.test(f.name)&&f.type!='application/pdf'){bkMsg='اختاري ملف PDF.';return render()}
+bkBusy='جاري تجهيز الكتاب…';render();
+try{await bkLoad();const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,id=uid(),m={id,title:t0||f.name.replace(/\.pdf$/i,''),pages:doc.numPages,cover:await bkCover(doc),url:'',bucket:'',path:'',size:f.size,last:1,created:tz(),hl:[]};
+await idbPut(id,f);bkBusy='جاري رفع الكتاب لحسابك…';render();await bkUpload(m,f);
+const a=books();a.push(m);bkSave(a);bkBusy='';bkMsg=m.url?'✔ انرفع الكتاب وصار متاح على كل أجهزتك.':'✔ انحفظ الكتاب على هذا الجهاز فقط. حتى يظهر على أجهزتك الثانية لازم يقبل التخزين ملفات PDF (راجعي الشرح).'}catch(e){console.error(e);bkBusy='';bkMsg='تعذر فتح الملف: '+(e&&e.message||'ملف غير صالح')}render()}
+function bkRn(id){const a=books(),m=a.find(x=>x.id==id),n=m&&prompt('اسم الكتاب',m.title);if(n&&n.trim()){m.title=n.trim();bkSave(a);render()}}
+async function bkRm(id){if(!confirm('حذف الكتاب مع كل تظليلاته وملاحظاته؟'))return;const m=books().find(b=>b.id==id);bkSave(books().filter(b=>b.id!=id));await idbDel(id);if(m&&m.path&&sb){try{await sb.storage.from(m.bucket).remove([m.path])}catch(e){}}render()}
+/* ---- القارئ ---- */
+function bkInit(){if($('bkr'))return;const d=document.createElement('div');d.innerHTML=`<div id="bkr"></div><div id="bkbar" onpointerdown="bkKeep=Date.now()">${bkCols.map(c=>`<button class="cl" style="background:${c}" onmousedown="event.preventDefault()" onclick="bkHi('${c}')" aria-label="تظليل"></button>`).join('')}<button onmousedown="event.preventDefault()" onclick="bkNote()">📝 ملاحظة</button><button onmousedown="event.preventDefault()" onclick="bkTranslate()">🌐 ترجمة</button><button onmousedown="event.preventDefault()" onclick="bkSay()">🔊 استماع</button></div><div id="bkpl"></div><div id="bksh" onclick="if(event.target.id=='bksh')bkSheetX()"></div>`;[...d.children].forEach(x=>document.body.appendChild(x))}
+async function bkOpen(id){bkInit();B=books().find(b=>b.id==id);if(!B)return;B.hl=B.hl||[];const r=$('bkr');r.className='on';r.innerHTML='<div class="tb"><b>جاري فتح الكتاب…</b></div>';
+try{await bkLoad();let blob=await idbGet(id);if(!blob&&B.url){const x=await fetch(B.url);if(!x.ok)throw new Error('تعذر تنزيل الكتاب من حسابك.');blob=await x.blob();idbPut(id,blob)}
+if(!blob)throw new Error('ملف هذا الكتاب مش موجود على هذا الجهاز ولا بحسابك. ارفعيه من جديد.');
+BD=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;BP=Math.min(Math.max(1,B.last||1),BD.numPages);BZ=1;BTX={};bkNoTx=false;
+r.innerHTML=`<div class="tb"><button onclick="bkClose()">✕</button><b>${esc(B.title)}</b><button onclick="bkGo(BP-1)">السابق</button><span style="white-space:nowrap"><input id="bkpn" type="number" min="1" style="display:inline-block;width:58px;margin:0;padding:5px" onchange="bkGo(+this.value)"> <span id="bkcnt">/ ${BD.numPages}</span></span><button onclick="bkGo(BP+1)">التالي</button><button onclick="bkZoom(-.2)">−</button><button onclick="bkZoom(.2)">+</button><button onclick="bkPageNote()">➕📝</button><button onclick="bkNotes()">📋</button><button onclick="bkReadPage()">🔊 قراءة الصفحة</button></div><div id="bkv"><div id="bkw"></div></div>`;
+$('bkw').addEventListener('click',bkTap);await bkDraw()}catch(e){console.error(e);bkClose();bkMsg=e.message||'تعذر فتح الكتاب';render()}}
+function bkClose(){ttsStop();bkSheetX();if($('bkbar'))$('bkbar').classList.remove('on');clearTimeout(bkLT);if(B)bkPersist();$('bkr').className='';try{BD&&BD.destroy()}catch(e){}BD=null;B=null;render()}
+function bkPersist(){if(!B)return;const a=books(),i=a.findIndex(x=>x.id==B.id);if(i>=0){a[i]=B;bkSave(a)}}
+function bkGo(n){if(!BD)return;n=Math.round(+n)||BP;n=Math.min(Math.max(1,n),BD.numPages);ttsStop();BP=n;bkDraw();$('bkv').scrollTop=0}
+function bkZoom(d){BZ=Math.min(3,Math.max(.6,+(BZ+d).toFixed(2)));bkDraw()}
+async function bkPageTxt(n){if(BTX[n]!=null)return BTX[n];const tc=await (await BD.getPage(n)).getTextContent();return BTX[n]=bkTx(tc)}
+/* كتب كانفا: كل حرف عربي بعنصر مستقل، بأشكاله الظاهرة ومن اليسار لليمين، فنرجّع ترتيب السطر ونطبّع الحروف */
+const bkPF=/[\uFB50-\uFDFF\uFE70-\uFEFF]/,bkDg=/^[0-9٠-٩.,%]+$/;
+function bkOrd(ts){const o=ts.map((_,i)=>i).reverse();let i=0;while(i<o.length){if(bkDg.test(ts[o[i]])){let j=i;while(j<o.length&&bkDg.test(ts[o[j]]))j++;o.splice(i,j-i,...o.slice(i,j).reverse());i=j}else i++}return o}
+function bkLines(a,yf){const L=[];let g=[],y=null;a.forEach(x=>{const v=yf(x);if(g.length&&Math.abs(v.y-y)>Math.max(2,.5*v.h)){L.push(g);g=[]}g.push(x);y=v.y});if(g.length)L.push(g);return L}
+function bkTx(tc){return bkLines(tc.items,i=>({y:i.transform[5],h:Math.hypot(i.transform[2],i.transform[3])})).map(g=>{const ts=g.map(i=>i.str);return bkPF.test(ts.join(''))?bkOrd(ts).map(k=>ts[k]).join('').normalize('NFKC'):ts.join(' ')}).join('\n').replace(/[ \t]+/g,' ').trim()}
+function bkFixLayer(t){const sp=[...t.querySelectorAll('span')];let n=0;const o=[];bkLines(sp,s=>({y:parseFloat(s.style.top)||0,h:parseFloat(s.style.fontSize)||10})).forEach(g=>{if(g.some(s=>bkPF.test(s.textContent))){n++;const ts=g.map(s=>s.textContent);bkOrd(ts).forEach(k=>{g[k].textContent=ts[k].normalize('NFKC');o.push(g[k])})}else g.forEach(s=>o.push(s))});if(n)o.forEach(s=>t.appendChild(s))}
+async function bkDraw(){const tok=++bkTok,pg=await BD.getPage(BP),v=pg.getViewport({scale:($('bkv').clientWidth-16)/pg.getViewport({scale:1}).width*BZ}),dpr=Math.min(2,window.devicePixelRatio||1),w=$('bkw');
+w.innerHTML='';w.style.width=v.width+'px';w.style.height=v.height+'px';
+const c=document.createElement('canvas');c.width=Math.floor(v.width*dpr);c.height=Math.floor(v.height*dpr);c.style.width=v.width+'px';c.style.height=v.height+'px';w.appendChild(c);
+const h=document.createElement('div');h.className='bkh';h.id='bkh';w.appendChild(h);const t=document.createElement('div');t.className='bkt';w.appendChild(t);const mk=document.createElement('div');mk.id='bkmk';w.appendChild(mk);
+$('bkpn').value=BP;B.last=BP;clearTimeout(bkLT);bkLT=setTimeout(bkPersist,1500);bkHL();
+await pg.render({canvasContext:c.getContext('2d'),viewport:v,transform:dpr!=1?[dpr,0,0,dpr,0,0]:null}).promise;if(tok!=bkTok)return;
+const tc=await pg.getTextContent();BTX[BP]=bkTx(tc);if(tok!=bkTok)return;
+await pdfjsLib.renderTextLayer({textContentSource:tc,container:t,viewport:v,textDivs:[]}).promise;
+bkFixLayer(t);
+if(!tc.items.length&&!bkNoTx){bkNoTx=true;bkToast('هذه الصفحة صورة بدون نص، فما بتقدري تحددي أو تسمعي منها.')}}
+function bkHL(){const h=$('bkh'),mk=$('bkmk');if(!h)return;h.innerHTML='';mk.innerHTML='';let n=0;B.hl.filter(x=>x.pg==BP).forEach(x=>{(x.r||[]).forEach(r=>{const i=document.createElement('i');i.style.cssText=`left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%;background:${x.col};opacity:.55`;h.appendChild(i)});if(x.nt){const m=document.createElement('div');m.className='bkm';m.textContent='📝';if(x.r&&x.r.length){m.style.left=Math.max(0,x.r[0][0]*100-4)+'%';m.style.top=x.r[0][1]*100+'%'}else{m.style.left='6px';m.style.top=(6+n++*26)+'px'}m.onclick=e=>{e.stopPropagation();bkEdit(x.id)};mk.appendChild(m)}})}
+/* ---- تحديد النص ---- */
+document.addEventListener('selectionchange',()=>{const r=$('bkr');if(!r||!r.classList.contains('on')||!$('bkw'))return;const s=getSelection(),ok=s&&!s.isCollapsed&&$('bkw').contains(s.anchorNode)&&s.toString().trim();clearTimeout(bkHide);if(ok){bkSel();$('bkbar').classList.add('on')}else bkHide=setTimeout(()=>{if(Date.now()-bkKeep>1200)$('bkbar').classList.remove('on')},350)});
+function bkSel(){const s=getSelection();if(!s||s.isCollapsed||!$('bkw')||!$('bkw').contains(s.anchorNode))return BSEL;const tx=s.toString().replace(/\s+/g,' ').trim();if(!tx)return BSEL;const wr=$('bkw').getBoundingClientRect();
+let rs=[...s.getRangeAt(0).getClientRects()].filter(r=>r.width>1&&r.height>1).map(r=>[(r.left-wr.left)/wr.width,(r.top-wr.top)/wr.height,r.width/wr.width,r.height/wr.height]);
+rs=rs.filter((a,i)=>!rs.some((b,j)=>j!=i&&b[0]<=a[0]+1e-4&&b[1]<=a[1]+1e-4&&b[0]+b[2]>=a[0]+a[2]-1e-4&&b[1]+b[3]>=a[1]+a[3]-1e-4&&(b[2]*b[3]>a[2]*a[3]||j<i)));
+return BSEL={tx,r:rs.map(a=>a.map(n=>+n.toFixed(4))),pg:BP}}
+function bkMake(col,nt){const s=bkSel();if(!s)return null;const h={id:uid(),pg:s.pg,r:s.r,tx:s.tx,col:col||BC,nt:nt||''};B.hl.push(h);bkPersist();try{getSelection().removeAllRanges()}catch(e){}BSEL=null;$('bkbar').classList.remove('on');bkHL();return h}
+function bkHi(c){BC=c;bkMake(c)}
+function bkNote(){const h=bkMake(BC);if(h)bkEdit(h.id)}
+function bkPageNote(){const h={id:uid(),pg:BP,r:[],tx:'',col:BC,nt:''};B.hl.push(h);bkPersist();bkEdit(h.id)}
+function bkTap(e){const s=getSelection();if(s&&!s.isCollapsed)return;const wr=$('bkw').getBoundingClientRect(),x=(e.clientX-wr.left)/wr.width,y=(e.clientY-wr.top)/wr.height,h=B.hl.find(k=>k.pg==BP&&(k.r||[]).some(r=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]));if(h)bkEdit(h.id)}
+/* ---- النوافذ السفلية ---- */
+function bkSheet(h){$('bksh').innerHTML='<div>'+h+'</div>';$('bksh').classList.add('on')}
+function bkSheetX(){if($('bksh'))$('bksh').classList.remove('on')}
+function bkEdit(id){const h=B.hl.find(x=>x.id==id);if(!h)return;bkSheet(`<b>${h.tx?'تظليل':'ملاحظة'} · صفحة ${h.pg}</b>${h.tx?`<div class="bkq" dir="auto">${esc(h.tx)}</div>`:''}<textarea id="bkn" placeholder="اكتبي ملاحظتك…">${esc(h.nt)}</textarea>${h.tx?`<div style="margin:8px 0">${bkCols.map(c=>`<button class="cl" style="width:28px;height:28px;border-radius:50%;border:${h.col==c?'3px solid #333':'1px solid #aaa'};background:${c};margin-inline-end:6px;cursor:pointer" onclick="bkCol('${id}','${c}')"></button>`).join('')}</div>`:''}<button class="b" onclick="bkNs('${id}')">حفظ</button>${h.tx?`<button class="b s" onclick="bkTranslate('${id}')">🌐 ترجمة</button><button class="b s" onclick="bkSayH('${id}')">🔊 استماع</button>`:''}<button class="b s" onclick="bkDel('${id}')">🗑 حذف</button>`)}
+function bkNs(id){const h=B.hl.find(x=>x.id==id);if(h){h.nt=V('bkn');bkPersist();bkHL()}bkSheetX()}
+function bkCol(id,c){const h=B.hl.find(x=>x.id==id);if(h){h.nt=V('bkn');h.col=c;BC=c;bkPersist();bkHL();bkEdit(id)}}
+function bkDel(id){B.hl=B.hl.filter(x=>x.id!=id);bkPersist();bkHL();bkSheetX()}
+function bkNotes(){const a=[...B.hl].sort((x,y)=>x.pg-y.pg);bkSheet(`<b>📋 تظليلاتي وملاحظاتي (${a.length})</b>${a.length?a.map(x=>`<div class="bkq"><small class="mu">صفحة ${x.pg}</small>${x.tx?`<div dir="auto" style="background:${x.col};display:inline;padding:0 3px;border-radius:3px;color:#3b2f33">${esc(x.tx.slice(0,160))}</div>`:''}${x.nt?`<div style="margin-top:4px"><b>${esc(x.nt)}</b></div>`:''}<div><button class="b s" style="padding:5px 12px" onclick="bkJump(${x.pg})">اذهبي للصفحة</button><button class="b s" style="padding:5px 12px" onclick="bkEdit('${x.id}')">تعديل</button></div></div>`).join(''):'<p class="mu">لسا ما في تظليل أو ملاحظات. حددي أي نص بالكتاب وبتظهر لك الأدوات.</p>'}${a.length?'<button class="b" onclick="bkCopyAll()">نسخ الكل</button>':''}`)}
+function bkJump(p){bkSheetX();bkGo(p)}
+function bkCopyAll(){const t=[...B.hl].sort((x,y)=>x.pg-y.pg).map(x=>`ص${x.pg}: ${x.tx?'"'+x.tx+'"':''}${x.nt?'\nملاحظة: '+x.nt:''}`).join('\n\n');try{navigator.clipboard.writeText(B.title+'\n\n'+t);bkToast('اننسخت الملاحظات')}catch(e){bkToast('تعذر النسخ')}}
+/* ---- الترجمة ---- */
+function bkChunk(t,n){const p=t.replace(/\s+/g,' ').match(/[^.!?؟۔]+[.!?؟۔]*\s*/g)||[t],o=[];let c='';p.forEach(s=>{if(s.length>n){if(c){o.push(c);c=''}while(s.length>n){o.push(s.slice(0,n));s=s.slice(n)}}if((c+s).length>n&&c){o.push(c);c=''}c+=s});if(c.trim())o.push(c);return o}
+async function bkT1(q,tl){try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();return j[0].map(x=>x[0]||'').join('')}catch(e){}
+const sl=bkAr(q)?'ar':'en';if(sl==tl)return q;const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q.slice(0,480))+'&langpair='+sl+'|'+tl),j=await r.json();if(!j.responseData)throw 0;return j.responseData.translatedText}
+const bkLangs=[['ar','العربية','ar-SA'],['en','English','en-US'],['fr','Français','fr-FR'],['tr','Türkçe','tr-TR'],['es','Español','es-ES'],['de','Deutsch','de-DE']];
+function bkTranslate(hid){const h=hid&&B.hl.find(x=>x.id==hid),s=h?null:bkSel(),tx=((h?h.tx:s&&s.tx)||'').slice(0,3000);if(!tx)return;BTT={tx,out:'',hid:hid||''};BTL=bkAr(tx)?'en':'ar';
+bkSheet(`<b>🌐 ترجمة</b><div class="bkq" dir="auto">${esc(tx)}</div><label>الترجمة إلى<select id="bktl" onchange="bkTRun()">${bkLangs.map(l=>`<option value="${l[0]}" ${l[0]==BTL?'selected':''}>${l[1]}</option>`).join('')}</select></label><div id="bkto" class="bkq">جاري الترجمة…</div><button class="b" onclick="bkTSave()">📝 أضيفيها كملاحظة</button><button class="b s" onclick="bkTCopy()">نسخ</button><button class="b s" onclick="bkTSay()">🔊 استماع</button>`);bkTRun()}
+async function bkTRun(){const tl=$('bktl').value,o=$('bkto'),k=++bkTk;BTL=tl;o.textContent='جاري الترجمة…';try{const r=[];for(const c of bkChunk(BTT.tx,450))r.push(await bkT1(c,tl));if(k!=bkTk)return;BTT.out=r.join(' ').trim();o.textContent=BTT.out;o.dir=tl=='ar'?'rtl':'ltr'}catch(e){if(k==bkTk){BTT.out='';o.textContent='تعذرت الترجمة. تأكدي من الاتصال بالإنترنت وجربي مرة ثانية.'}}}
+function bkTSave(){if(!BTT.out)return;let h=BTT.hid&&B.hl.find(x=>x.id==BTT.hid);if(h){h.nt=(h.nt?h.nt+'\n':'')+BTT.out;bkPersist();bkHL()}else{h=bkMake(BC,BTT.out)}bkSheetX();bkToast('انضافت الترجمة كملاحظة')}
+function bkTCopy(){try{navigator.clipboard.writeText(BTT.out);bkToast('اننسخت الترجمة')}catch(e){bkToast('تعذر النسخ')}}
+function bkTSay(){if(BTT.out)ttsStart(BTT.out,'sel',(bkLangs.find(l=>l[0]==BTL)||[])[2])}
+/* ---- الاستماع ---- */
+const TTS={tok:0,q:[],i:0,on:false,paused:false,rate:1,mode:'',lang:'',err:0};
+function ttsChunks(t){const p=t.replace(/\s+/g,' ').match(/[^.!?؟۔…:؛]+[.!?؟۔…:؛]*/g)||[],o=[];p.forEach(s=>{s=s.trim();while(s.length>170){let k=s.lastIndexOf(' ',170);if(k<60)k=170;o.push(s.slice(0,k));s=s.slice(k).trim()}if(s)o.push(s)});return o}
+function ttsNext(){if(TTS.i>=TTS.q.length)return ttsDone();const tok=TTS.tok,tx=TTS.q[TTS.i],u=new SpeechSynthesisUtterance(tx),lg=TTS.lang||(bkAr(tx)?'ar-SA':'en-US'),vo=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().replace('_','-').startsWith(lg.slice(0,2).toLowerCase()));u.lang=lg;if(vo)u.voice=vo;u.rate=TTS.rate;
+u.onend=()=>{if(tok!=TTS.tok)return;TTS.err=0;TTS.i++;ttsNext()};
+u.onerror=e=>{if(tok!=TTS.tok||e.error=='interrupted'||e.error=='canceled')return;if(++TTS.err>=3){ttsStop();bkToast('جهازك ما عنده صوت لهذه اللغة. جربي من إعدادات الجهاز › الوصول › المحتوى المنطوق › الأصوات.');return}TTS.i++;ttsNext()};
+speechSynthesis.speak(u)}
+function ttsStart(t,mode,lang){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){bkToast('هذا المتصفح لا يدعم الاستماع.');return}t=(t||'').trim();if(!t){bkToast('ما في نص للقراءة.');return}speechSynthesis.cancel();TTS.tok++;TTS.q=ttsChunks(t);TTS.i=0;TTS.on=true;TTS.paused=false;TTS.mode=mode;TTS.lang=lang||'';TTS.err=0;bkSheetX();bkPlUI();ttsNext()}
+function ttsStop(){TTS.tok++;TTS.on=false;TTS.paused=false;try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}bkPlUI()}
+function ttsPause(){if(!TTS.on)return;TTS.tok++;if(TTS.paused){TTS.paused=false;ttsNext()}else{TTS.paused=true;speechSynthesis.cancel()}bkPlUI()}
+function ttsRate(){const a=[.8,1,1.2,1.5];TTS.rate=a[(a.indexOf(TTS.rate)+1)%a.length];if(TTS.on&&!TTS.paused){TTS.tok++;speechSynthesis.cancel();ttsNext()}bkPlUI()}
+async function ttsDone(){const tok=TTS.tok;if(TTS.mode=='page'&&BD&&BP<BD.numPages){let t='';while(BP<BD.numPages&&!t){BP++;t=await bkPageTxt(BP)}await bkDraw();if(tok!=TTS.tok)return;if(t)ttsStart(t,'page');else ttsStop()}else ttsStop()}
+function bkPlUI(){const p=$('bkpl');if(!p)return;p.classList.toggle('on',TTS.on);if(TTS.on)p.innerHTML=`<button onclick="ttsPause()">${TTS.paused?'▶ متابعة':'⏸ إيقاف مؤقت'}</button><button onclick="ttsStop()">⏹ إنهاء</button><button onclick="ttsRate()">السرعة ×${TTS.rate}</button><span>${TTS.mode=='page'?'قراءة الكتاب · صفحة '+BP:'قراءة النص'}</span>`}
+async function bkReadPage(){ttsStart(await bkPageTxt(BP),'page')}
+function bkSay(){const s=bkSel();if(s)ttsStart(s.tx,'sel')}
+function bkSayH(id){const h=B.hl.find(x=>x.id==id);if(h)ttsStart(h.tx,'sel')}
 
 theme();boot();
 </script>
