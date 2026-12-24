@@ -1015,7 +1015,7 @@ async function bkOpen(id){bkInit();B=books().find(b=>b.id==id);if(!B)return;B.hl
 try{await bkLoad();let blob=await idbGet(id);if(!blob&&B.url){const x=await fetch(B.url);if(!x.ok)throw new Error('تعذر تنزيل الكتاب من حسابك.');blob=await x.blob();idbPut(id,blob)}
 if(!blob)throw new Error('ملف هذا الكتاب مش موجود على هذا الجهاز ولا بحسابك. ارفعيه من جديد.');
 BD=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;BP=Math.min(Math.max(1,B.last||1),BD.numPages);BZ=1;BTX={};bkNoTx=false;
-r.innerHTML=`<div class="tb"><button onclick="bkClose()">✕</button><b>${esc(B.title)}</b><button onclick="bkGo(BP-1)">السابق</button><span style="white-space:nowrap"><input id="bkpn" type="number" min="1" style="display:inline-block;width:58px;margin:0;padding:5px" onchange="bkGo(+this.value)"> <span id="bkcnt">/ ${BD.numPages}</span></span><button onclick="bkGo(BP+1)">التالي</button><button onclick="bkZoom(-.2)">−</button><button onclick="bkZoom(.2)">+</button><button onclick="bkPageNote()">➕📝</button><button onclick="bkNotes()">📋</button><button onclick="bkReadPage()">🔊 قراءة الصفحة</button></div><div class="tb" id="bkmd"></div><div id="bkv"><div id="bkw"></div></div>`;bkMdUI();
+r.innerHTML=`<div class="tb"><button onclick="bkClose()">✕</button><b>${esc(B.title)}</b><button onclick="bkGo(BP-1)">السابق</button><span style="white-space:nowrap"><input id="bkpn" type="number" min="1" style="display:inline-block;width:58px;margin:0;padding:5px" onchange="bkGo(+this.value)"> <span id="bkcnt">/ ${BD.numPages}</span></span><button onclick="bkGo(BP+1)">التالي</button><button onclick="bkZoom(-.2)">−</button><button onclick="bkZoom(.2)">+</button><button onclick="bkPageNote()">➕📝</button><button onclick="bkNotes()">📋</button><button onclick="bkReadPage()">🔊 قراءة الصفحة</button><button onclick="bkPageSum()">✨ اشرح الصفحة</button></div><div class="tb" id="bkmd"></div><div id="bkv"><div id="bkw"></div></div>`;bkMdUI();
 $('bkw').addEventListener('click',bkTap);await bkDraw()}catch(e){console.error(e);bkClose();bkMsg=e.message||'تعذر فتح الكتاب';render()}}
 function bkClose(){ttsStop();bkSheetX();if($('bkbar'))$('bkbar').classList.remove('on');clearTimeout(bkLT);if(B)bkPersist();$('bkr').className='';try{BD&&BD.destroy()}catch(e){}BD=null;B=null;render()}
 function bkPersist(){if(!B)return;const a=books(),i=a.findIndex(x=>x.id==B.id);if(i>=0){a[i]=B;bkSave(a)}}
@@ -1084,6 +1084,18 @@ function ttsPause(){if(!TTS.on)return;TTS.tok++;if(TTS.paused){TTS.paused=false;
 function ttsRate(){const a=[.8,1,1.2,1.5];TTS.rate=a[(a.indexOf(TTS.rate)+1)%a.length];if(TTS.on&&!TTS.paused){TTS.tok++;speechSynthesis.cancel();ttsNext()}bkPlUI()}
 async function ttsDone(){const tok=TTS.tok;if(TTS.mode=='page'&&BD&&BP<BD.numPages){let t='';while(BP<BD.numPages&&!t){BP++;t=await bkPageTxt(BP)}await bkDraw();if(tok!=TTS.tok)return;if(t)ttsStart(t,'page');else ttsStop()}else ttsStop()}
 function bkPlUI(){const p=$('bkpl');if(!p)return;p.classList.toggle('on',TTS.on);if(TTS.on)p.innerHTML=`<button onclick="ttsPause()">${TTS.paused?'▶ متابعة':'⏸ إيقاف مؤقت'}</button><button onclick="ttsStop()">⏹ إنهاء</button><button onclick="ttsRate()">السرعة ×${TTS.rate}</button><span>${TTS.mode=='page'?'قراءة الكتاب · صفحة '+BP:'قراءة النص'}</span>`}
+let bkPS=false;
+async function bkPageSum(again){if(!BD||!B||bkPS)return;const book=B,n=BP,head=`<b>✨ شرح صفحة ${n}</b>`;
+const show=t=>{if(B===book&&BP==n)bkSheet(`${head}<div class="bkq" dir="auto" style="white-space:pre-line;max-height:50vh;overflow:auto">${esc(t)}</div><button class="b s" onclick="bkPageSum(true)">إعادة الشرح</button>`)};
+if(!again&&book.ps&&book.ps[n])return show(book.ps[n]);
+if(!sb||!uidS)return bkToast('سجلي الدخول أولاً');
+bkPS=true;bkSheet(`${head}<div class="bkq">جاري الشرح…</div>`);
+try{const text=await bkPageTxt(n);if(text.length<40)throw new Error('الصفحة صورة أو ما فيها نص كافي ينقرأ.');
+const {data,error}=await sb.functions.invoke('book-summary',{body:{title:book.title,text,mode:'page'}});
+if(error){let d='';try{d=(await error.context.json()).error||''}catch(e){}throw new Error('تعذر الشرح. '+d)}
+if(!data||!data.sum)throw new Error('ما رجع شرح، جربي مرة تانية.');
+const t=data.sum+(data.pts?'\n\n⭐ أهم النقاط\n'+data.pts:'');if(B===book){book.ps=book.ps||{};book.ps[n]=t;bkPersist()}show(t)}
+catch(e){show(e.message||'تعذر الشرح.')}finally{bkPS=false}}
 async function bkReadPage(){ttsStart(await bkPageTxt(BP),'page')}
 function bkSay(){const s=bkSel();if(s)ttsStart(s.tx,'sel')}
 function bkSayH(id){const h=B.hl.find(x=>x.id==id);if(h)ttsStart(h.tx,'sel')}
