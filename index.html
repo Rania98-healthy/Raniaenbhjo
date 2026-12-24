@@ -1085,6 +1085,18 @@ function ttsRate(){const a=[.8,1,1.2,1.5];TTS.rate=a[(a.indexOf(TTS.rate)+1)%a.l
 async function ttsDone(){const tok=TTS.tok;if(TTS.mode=='page'&&BD&&BP<BD.numPages){let t='';while(BP<BD.numPages&&!t){BP++;t=await bkPageTxt(BP)}await bkDraw();if(tok!=TTS.tok)return;if(t)ttsStart(t,'page');else ttsStop()}else ttsStop()}
 function bkPlUI(){const p=$('bkpl');if(!p)return;p.classList.toggle('on',TTS.on);if(TTS.on)p.innerHTML=`<button onclick="ttsPause()">${TTS.paused?'▶ متابعة':'⏸ إيقاف مؤقت'}</button><button onclick="ttsStop()">⏹ إنهاء</button><button onclick="ttsRate()">السرعة ×${TTS.rate}</button><span>${TTS.mode=='page'?'قراءة الكتاب · صفحة '+BP:'قراءة النص'}</span>`}
 let bkPS=false;
+/* تقليب الصفحة بالإصبع: العربي بالسحب لليمين، والإنجليزي لليسار */
+let bkSw=null;
+document.addEventListener('touchstart',e=>{const v=e.target.closest&&e.target.closest('#bkv');bkSw=v&&e.touches.length==1?{v,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),l:Math.abs(v.scrollLeft),m:v.scrollWidth-v.clientWidth}:null},{passive:true});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)bkSw=null},{passive:true});
+document.addEventListener('touchend',async e=>{const w=bkSw;bkSw=null;if(!w||!BD||String(getSelection()).trim())return;
+const dx=e.changedTouches[0].clientX-w.x,dy=e.changedTouches[0].clientY-w.y;
+if(Date.now()-w.t>600||Math.abs(dx)<60||Math.abs(dx)<1.5*Math.abs(dy))return;
+if(w.m>4&&Math.abs(Math.abs(w.v.scrollLeft)-w.l)>4)return;
+const n=BP,ar=bkAr(await bkPageTxt(n)),to=n+((dx>0)==ar?1:-1);if(!BD||BP!=n||to<1||to>BD.numPages)return;
+const pg=$('bkw'),o=dx>0?'right center':'left center',deg=dx>0?70:-70;
+if(pg.animate)await pg.animate([{transformOrigin:o,transform:'perspective(1200px) rotateY(0)',opacity:1},{transformOrigin:o,transform:`perspective(1200px) rotateY(${deg}deg)`,opacity:.2}],{duration:220,easing:'ease-in'}).finished;
+bkGo(to);if(pg.animate)pg.animate([{opacity:.2},{opacity:1}],{duration:250})},{passive:true});
 async function bkPageSum(again){if(!BD||!B||bkPS)return;const book=B,n=BP,head=`<b>✨ شرح صفحة ${n}</b>`;
 const show=t=>{if(B===book&&BP==n)bkSheet(`${head}<div class="bkq" dir="auto" style="white-space:pre-line;max-height:50vh;overflow:auto">${esc(t)}</div><button class="b s" onclick="bkPageSum(true)">إعادة الشرح</button>`)};
 if(!again&&book.ps&&book.ps[n])return show(book.ps[n]);
