@@ -1822,20 +1822,16 @@ async function pbSync(){const L=pbCl(),c=L.find(x=>x.id==PB.cid);if(!c||!c.un){P
 function pbSave(){DB.set('pb2_f',PB.f);return pbSaveCl()}
 const pbSb=()=>PB._c||(PB._c=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})),pbMerge=(a,b)=>{const M={};a.concat(b).forEach(l=>M[l.d+'|'+(l.t=='m'?'m':l.day)]=l);return Object.values(M).sort((x,y)=>x.d<y.d?-1:1)};
 
-/* ===== استوديو المحتوى ===== */
-PL.push(['fb','Facebook']);VST.splice(1,0,'قيد التجهيز');
-const XN=[['home','🏠 لوحة التحكم'],['x_cal','🗓️ تقويم المحتوى'],['x_up','🕒 المحتوى القادم'],['x_pub','✅ المحتوى المنشور'],['x_idea','💡 بنك الأفكار'],['x_task','📋 المهام'],['x_collab','📣 التعاون والإعلانات'],['x_stat','📊 الإحصائيات'],['st','⚙️ الإعدادات']];
+/* ===== تقويم السوشال ميديا ===== */
+PL.push(['fb','Facebook']);sot='cal';
 const CT=[['Reel','#f9c6da'],['Story','#fde2c8'],['Post','#e4d4fb'],['Carousel','#cfe8f6'],['YouTube Video','#f8c4c4'],['Short','#d6efd9']];
-const XS=[['فكرة','فكرة'],['قيد التجهيز','قيد التجهيز'],['جاهز للنشر','جاهز للنشر'],['منشور','تم النشر']];
 const XT=['كتابة السكريبت','تصوير الفيديو','المونتاج','تصميم الغلاف','كتابة الوصف','تجهيز الهاشتاغات','النشر'];
-const grp=v=>v.st=='منشور'?'منشور':v.st=='جاهز للنشر'?v.st:(!v.st||v.st=='فكرة')?'فكرة':'قيد التجهيز';
-const lbl=v=>XS.find(x=>x[0]==grp(v))[1];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let xm='m',xd=new Date(),xf={q:'',p:'',c:'',s:''};
-const fit=v=>(!xf.q||v.title.includes(xf.q))&&(!xf.p||(v.pl&&v.pl[xf.p]&&v.pl[xf.p].on))&&(!xf.c||v.ct==xf.c)&&(!xf.s||grp(v)==xf.s);
+const fit=v=>(!xf.q||v.title.includes(xf.q))&&(!xf.p||(v.pl&&v.pl[xf.p]&&v.pl[xf.p].on))&&(!xf.c||v.ct==xf.c)&&(!xf.s||(v.st||'فكرة')==xf.s);
 const opt=(a,sel,all)=>(all?`<option value="">${all}</option>`:'')+a.map(o=>{const[k,n]=Array.isArray(o)?o:[o,o];return`<option value="${esc(k)}" ${sel==k?'selected':''}>${esc(n)}</option>`}).join('');
-const chip=v=>`<span class="chip" draggable="true" style="background:${(CT.find(c=>c[0]==v.ct)||[,'#fbd3e2'])[1]}" ondragstart="event.dataTransfer.setData('text','${v.id}')" onclick="event.stopPropagation();xopen('${v.id}')">${v.st=='منشور'?'✓ ':''}${esc(v.title)}</span>`;
-const row=v=>`<div class="sub" style="cursor:pointer" onclick="xopen('${v.id}')"><span><b>${esc(v.title)}</b><br><small>${v.date||'غير مجدولة'} ${v.time||''} ${esc(v.ct||'')}</small></span><span class="tag">${lbl(v)}</span></div>`;
+const chip=v=>`<span class="chip" draggable="true" style="background:${(CT.find(c=>c[0]==v.ct)||[,'#FDACBF'])[1]}" ondragstart="event.dataTransfer.setData('text','${v.id}')" onclick="event.stopPropagation();xopen('${v.id}')">${v.st=='منشور'?'✓ ':''}${esc(v.title)}</span>`;
+const row=v=>`<div class="sub" style="cursor:pointer" onclick="xopen('${v.id}')"><span><b>${esc(v.title)}</b><br><small>${v.date||'غير مجدولة'} ${v.time||''} ${esc(v.ct||'')}</small></span><span class="tag">${esc(v.st||'فكرة')}</span></div>`;
 const list=(t,a)=>`<div class="card"><b>${t}</b>${a.map(row).join('')||'<p class="mu">لا يوجد محتوى هنا بعد. أضيفي محتوى جديداً.</p>'}</div>`;
 const byDate=a=>a.sort((x,y)=>(x.date+(x.time||'')).localeCompare(y.date+(y.time||'')));
 function xdrop(e,d){e.preventDefault();const id=e.dataTransfer.getData('text');upVid(id,v=>v.date=d)}
@@ -1848,65 +1844,35 @@ const title=xd.toLocaleDateString('ar-u-nu-latn',xm=='d'?{weekday:'long',day:'nu
 const body=xm=='d'?list('محتوى اليوم',byDate(all.filter(v=>v.date==iso(xd))))+`<button class="xb add" onclick="xopen(null,'${iso(xd)}')">إضافة لهذا اليوم</button>`
 :`<div class="cg ${xm}">${days.slice(0,7).map(d=>`<div class="h">${d.toLocaleDateString('ar',{weekday:'long'})}</div>`).join('')}${days.map(d=>{const k=iso(d);return`<div class="${k==tz()?'now':''} ${xm=='m'&&d.getMonth()!=m?'off':''}" onclick="xopen(null,'${k}')" ondragover="event.preventDefault()" ondrop="xdrop(event,'${k}')"><small>${d.getDate()}</small>${byDate(all.filter(v=>v.date==k)).map(chip).join('')}</div>`}).join('')}</div>`;
 return`<div class="card"><div class="bar">${[['m','شهر'],['w','أسبوع'],['d','يومي']].map(([k,t])=>`<button class="xb ${xm==k?'on':''}" onclick="xm='${k}';render()">${t}</button>`).join('')}<button class="xb" onclick="xnav(-1)" aria-label="السابق">›</button><b>${title}</b><button class="xb" onclick="xnav(1)" aria-label="التالي">‹</button><button class="xb" onclick="xd=new Date();render()">اليوم</button></div>
-<div class="bar"><input placeholder="بحث بالعنوان ثم Enter" value="${esc(xf.q)}" onchange="xf.q=this.value.trim();render()">${[['p',PL,'كل المنصات'],['c',CT.map(c=>c[0]),'كل الأنواع'],['s',XS,'كل الحالات']].map(([k,o,t])=>`<select onchange="xf.${k}=this.value;render()">${opt(o,xf[k],t)}</select>`).join('')}</div>${body}</div>`}
-function tkToggle(id,t){upVid(id,v=>{v.tk=v.tk||{};v.tk[t]=!v.tk[t]})}
-function gToggle(id){DB.set('tk_list',tks().map(t=>t.id==id?{...t,done:!t.done}:t));render()}
-const chk=(on,t,fn)=>`<label class="sub" style="justify-content:flex-start;gap:8px;color:var(--tx)"><input type="checkbox" style="width:auto;margin:0" ${on?'checked':''} onchange="${fn}">${esc(t)}</label>`;
-function xpage(){const all=vids(),mo=iso(new Date()).slice(0,7),M=all.filter(v=>(v.date||'').startsWith(mo)),dated=all.filter(v=>v.date),
-up=byDate(dated.filter(v=>v.date>=tz()&&v.st!='منشور')),done=all.reduce((n,v)=>n+Object.values(v.tk||{}).filter(Boolean).length,0)+tks().filter(t=>t.done).length,
-count=(a,g)=>a.filter(v=>grp(v)==g).length;
-if(cur=='home')return`<h2>مرحباً رانيا 🤍</h2><div class="st4">${[['منشورات هذا الشهر',M.length],['جاهز للنشر',count(all,'جاهز للنشر')],['المهام المكتملة',done],['قيد التجهيز',count(all,'قيد التجهيز')]].map(([t,n])=>`<div class="card">${t}<b>${n}</b></div>`).join('')}</div><button class="xb add" onclick="xopen()">＋ إضافة محتوى جديد</button>${cal()}${list('المحتوى القادم',up.slice(0,5))}<div class="card"><b>المهام القادمة</b>${tks().filter(t=>!t.done).slice(0,5).map(t=>chk(false,t.t,`gToggle('${t.id}')`)).join('')}${up.slice(0,3).map(v=>XT.filter(t=>!(v.tk||{})[t]).slice(0,2).map(t=>chk(false,t+' – '+v.title,`tkToggle('${v.id}','${t}')`)).join('')).join('')}</div>`;
-if(cur=='x_cal')return cal();
-if(cur=='x_up')return list('المحتوى القادم',up)+list('فات موعده ولم يُنشر',byDate(dated.filter(v=>v.date<tz()&&v.st!='منشور')));
-if(cur=='x_pub')return list('المحتوى المنشور',byDate(all.filter(v=>v.st=='منشور')).reverse());
-if(cur=='x_idea')return`<button class="xb add" onclick="xopen(null,'')">＋ فكرة جديدة</button><p class="mu">افتحي الفكرة وحددي تاريخ النشر لتنتقل إلى التقويم.</p>`+list('بنك الأفكار',all.filter(v=>!v.date));
-if(cur=='x_collab')return list('التعاون والإعلانات',all.filter(v=>v.type=='t'||/تعاون|TEMU/.test(v.cat||'')));
-if(cur=='x_task')return`<div class="card"><b>مهام عامة</b>${tks().map(t=>chk(t.done,t.t,`gToggle('${t.id}')`)).join('')}<input id="tk_n" placeholder="مهمة جديدة"><button class="b" onclick="addTask()">إضافة</button></div>`+all.filter(v=>v.st!='منشور').map(v=>`<details class="card"><summary><b>${esc(v.title)}</b> <small>${XT.filter(t=>(v.tk||{})[t]).length}/${XT.length}</small></summary>${XT.map(t=>chk((v.tk||{})[t],t,`tkToggle('${v.id}','${t}')`)).join('')}</details>`).join('');
-const tally=(t,a,f)=>`<div class="card"><b>${t}</b>${a.map(([k,n])=>`<div class="sub"><span>${n}</span><b>${all.filter(v=>f(v,k)).length}</b></div>`).join('')}</div>`;
-return tally('حسب الحالة',XS,(v,k)=>grp(v)==k)+tally('حسب المنصة',PL,(v,k)=>v.pl&&v.pl[k]&&v.pl[k].on)+tally('حسب النوع',CT.map(c=>[c[0],c[0]]),(v,k)=>v.ct==k)}
+<div class="bar"><input placeholder="بحث بالعنوان ثم Enter" value="${esc(xf.q)}" onchange="xf.q=this.value.trim();render()">${[['p',PL,'كل المنصات'],['c',CT.map(c=>c[0]),'كل الأنواع'],['s',VST,'كل الحالات']].map(([k,o,t])=>`<select onchange="xf.${k}=this.value;render()">${opt(o,xf[k],t)}</select>`).join('')}</div>${body}</div>`}
 function xclose(){const m=$('md');if(m)m.remove()}
 function xopen(id,date){xclose();const v=vids().find(x=>x.id==id)||{date:date??tz(),pl:{}},I=(l,k,t)=>`<label>${l}<input id="x_${k}" type="${t||'text'}" value="${esc(v[k]||'')}"></label>`,T=(l,k)=>`<label>${l}<textarea id="x_${k}" style="direction:rtl">${esc(v[k]||'')}</textarea></label>`,Q=(l,k,h)=>`<label>${l}<select id="x_${k}">${h}</select></label>`;
-const cats=[...new Set(['تغذية','تمرين','نمط حياة','تعاون وإعلانات','محتوى شخصي',...scats(),...(v.cat?[v.cat]:[])])];
+const cats=[...new Set([...scats(),...(v.cat?[v.cat]:[])])];
 document.body.insertAdjacentHTML('beforeend',`<div id="md"><div class="card"><b>${id?'تعديل المحتوى':'محتوى جديد'}</b>${I('العنوان','title')}${T('الوصف أو الفكرة','idea')}${I('تاريخ النشر (اتركيه فارغاً لبنك الأفكار)','date','date')}${I('وقت النشر','time','time')}
 <p>${PL.map(([k,n])=>`<label style="display:inline-flex;gap:4px;margin-inline-end:10px"><input type="checkbox" id="x_p_${k}" style="width:auto" ${v.pl&&v.pl[k]&&v.pl[k].on?'checked':''}>${n}</label>`).join('')}</p>
-${Q('نوع المحتوى','ct',opt(CT.map(c=>c[0]),v.ct,'—'))}${Q('التصنيف','cat',opt(cats,v.cat,'—'))}${Q('الحالة','st',opt(XS,grp(v)))}${I('رابط الفيديو أو التصميم','link','url')}${T('ملاحظات','notes')}
+${Q('نوع المحتوى','ct',opt(CT.map(c=>c[0]),v.ct,'—'))}${Q('التصنيف','cat',opt(cats,v.cat,'—'))}${Q('الحالة','st',opt([...new Set([...VST,v.st||'فكرة'])],v.st||'فكرة'))}${I('رابط الفيديو أو التصميم','link','url')}${T('ملاحظات','notes')}
 <b>المهام</b>${XT.map((t,i)=>`<label class="sub" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="x_t${i}" style="width:auto;margin:0" ${(v.tk||{})[t]?'checked':''}>${t}</label>`).join('')}
 <button class="b" onclick="xsave('${id||''}')">حفظ</button><button class="b s" onclick="xclose()">إلغاء</button>${id?`<button class="b s" onclick="if(confirm('حذف هذا المحتوى نهائياً؟')){xclose();delVid('${id}')}">حذف</button>`:''}</div></div>`)}
 function xsave(id){const all=vids(),old=all.find(v=>v.id==id)||{},title=V('x_title');if(!title){$('x_title').focus();$('x_title').placeholder='اكتبي العنوان أولاً';return}
 const o={...old,id:old.id||uid(),title,pl:{...old.pl},tk:{...old.tk}};['idea','date','time','ct','cat','link','notes'].forEach(k=>o[k]=V('x_'+k));
-const st=V('x_st');if(st!=grp(old)||!old.st)o.st=st;o.type=old.type||'p';
+o.st=V('x_st');o.type=old.type||'p';
 PL.forEach(([k])=>o.pl[k]={url:'',pub:false,...o.pl[k],on:$('x_p_'+k).checked});XT.forEach((t,i)=>o.tk[t]=$('x_t'+i).checked);
 if(!DB.set('so_vid',old.id?all.map(v=>v.id==id?o:v):all.concat([o])))return alert('تعذر الحفظ: مساحة التخزين ممتلئة.');xclose();render()}
-const oldRender=render;let showOld=false;
-render=function(){const mine=XN.some(x=>x[0]==cur&&x[0]!='st')&&!(cur=='home'&&showOld);
-if(DB.get('pin')&&!unlocked){$('side')?.remove();return oldRender()}
-if(mine){applyNames();$('app').innerHTML=`<header><button class="ib" onclick="$('dr').classList.add('on')" aria-label="القائمة">☰</button><b class="logo">Rania enbeh</b><button class="ib" id="modeBtn" onclick="modeToggle()" aria-label="تبديل الوضع">${darkOn()?'☀️':'🌙'}</button></header><main>${xpage()}</main>${drawer()}`}else oldRender();
-const links=XN.map(([k,n])=>`<button class="${cur==k&&!showOld?'on':''}" onclick="showOld=false;go('${k}')">${n}</button>`).join('')+`<button class="${showOld?'on':''}" onclick="showOld=true;go('home')">🗂️ أقسام الموقع السابقة</button>`;
-let sd=$('side');if(!sd){sd=document.createElement('aside');sd.id='side';document.body.appendChild(sd)}
-sd.innerHTML=`<div class="logo">Rania enbeh</div><button class="add" onclick="xopen()">＋ محتوى جديد</button>${links}`;
-const nv=document.querySelector('#dr nav');if(nv){if(mine)nv.innerHTML=links;else nv.insertAdjacentHTML('afterbegin',links)}};
+calView=()=>`<button class="b" onclick="xopen()">＋ إضافة محتوى</button>`+cal()+list('أفكار غير مجدولة',vids().filter(v=>!v.date));
+soPage=()=>`<h2>${secH('so')}</h2>${msg?`<div class="res">${esc(msg)}</div>`:''}<div class="tabs">${[['cal','التقويم'],['vid','الفيديوهات'],['perf','الأداء']].map(t=>`<button class="${sot==t[0]?'on':''}" onclick="soTab('${t[0]}')">${t[1]}</button>`).join('')}</div>${sot=='vid'?vidView():sot=='cal'?calView():perfView()}`;
 theme();boot();
 </script>
 <style>
-:root[data-theme="light"]{--bg:#fff5f7;--card:#fffdfb;--tx:#4a2346;--mu:#8d6b83;--ac:#f4a9c4;--ac2:#e9dcfb;--bd:#f6dbe6;--acx:#b83b72}
-body{font-family:Tajawal,Cairo,"Segoe UI",Tahoma,sans-serif}
-.card{border-radius:18px;box-shadow:0 4px 16px #c4578018}
-#side{display:none}
-@media(min-width:900px){#side{display:block;position:fixed;inset:0 0 0 auto;width:220px;overflow:auto;padding:16px 12px;background:var(--card);border-inline-start:1px solid var(--bd);z-index:5}#app{margin-right:220px}#app>main{max-width:1100px;margin-inline:auto}#app>header .ib:first-child{visibility:hidden}}
-#side button,.xb{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:9px 12px;background:none;color:var(--tx)}
-#side button{display:block;width:100%;text-align:right}
-#side button.on,.xb.on{background:var(--ac2);color:var(--acx);font-weight:700}
-#side .add,.xb.add{background:var(--acx);color:var(--card);font-weight:700;text-align:center}
-.logo{font:italic 30px "Dancing Script",cursive;color:var(--acx);direction:ltr;text-align:center}
-.st4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.st4 .card{margin:0;text-align:center}.st4 b{display:block;font-size:26px}
+body{font-family:Tajawal,"Segoe UI",Tahoma,sans-serif}
+.xb{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 12px;background:none;color:var(--tx)}.xb.on{background:var(--ac);color:#3b2f33;font-weight:700}
 .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.bar input,.bar select{width:auto;flex:1;min-width:100px;margin:0}
 .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--bd);border-radius:14px;overflow:hidden}
-.cg>div{min-height:82px;padding:3px;border:1px solid var(--bd);cursor:pointer}.cg>.h{min-height:0;background:var(--ac2);text-align:center;font-size:11px;cursor:default}
+.cg>div{min-height:82px;padding:3px;border:1px solid var(--bd);cursor:pointer}.cg>.h{min-height:0;background:var(--ac2);color:#3b2f33;text-align:center;font-size:11px;cursor:default}
 .cg .now{outline:2px solid var(--acx);outline-offset:-2px}.cg .off{opacity:.4}
-.chip{display:block;border-radius:9px;padding:2px 5px;margin-top:3px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;background:#fbd3e2;color:#5b1f45}
+.chip{display:block;border-radius:9px;padding:2px 5px;margin-top:3px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;background:#FDACBF;color:#3b2f33}
 @media(max-width:600px){.cg.w{grid-template-columns:1fr}.cg.w>.h{display:none}.cg.w>div{min-height:48px}}
-#md{position:fixed;inset:0;background:#4a234666;z-index:50;overflow:auto;padding:24px 12px}#md>.card{max-width:520px;margin:auto}
+#md{position:fixed;inset:0;background:#3b2f3388;z-index:50;overflow:auto;padding:24px 12px}#md>.card{max-width:520px;margin:auto}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Dancing+Script:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap">
 </body>
 </html>
