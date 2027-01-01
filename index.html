@@ -1988,6 +1988,25 @@ return`<div class="card"><b>⚖️ مقارنة الفيديوهات (${a.length
 const anUp=()=>`<div class="card"><b>📈 ارفعي صورة الإحصائيات (بتتحلل وبتنحفظ لحالها)</b><input type="file" accept="image/*" onchange="shrink(this.files[0],1100,d=>{insPut('quick',{img:d,txt:''});insRun('quick')})"><div id="x_ins"></div></div>`;
 const anAll=()=>{setTimeout(()=>insShow('quick'));return anUp()+`<div class="card"><b>🔗 أرقام من رابط يوتيوب أو إنستغرام</b><input id="x_link" type="url" placeholder="الصقي رابط الفيديو"><button class="b" onclick="vStats()">📊 جلب الأرقام</button><p class="mu" id="x_stats"></p></div>`+cmpView()+`<details class="card"><summary><b>📋 سجل الأداء اليدوي</b></summary>${perfView()}</details>`};
 soPage=()=>{if(sot=='perf')sot='an';return`<h2>${secH('so')}</h2>${msg?`<div class="res">${esc(msg)}</div>`:''}<div class="tabs">${[['cal','التقويم'],['an','📊 الأداء والتحليل'],['vid','الفيديوهات']].map(t=>`<button class="${sot==t[0]?'on':''}" onclick="soTab('${t[0]}')">${t[1]}</button>`).join('')}</div>${sot=='an'?anAll():sot=='vid'?vidView():calView()}`};
+
+/* ===== الموبايل نسخة مصغرة من الآيباد ===== */
+const vbScale=()=>{const v=document.querySelector('.vb');if(!v)return;v.style.cssText='';const W=v.parentElement.clientWidth-24;if(vbE||innerWidth>=700)return;const k=W/900;v.style.cssText=`width:900px;transform:scale(${k});transform-origin:top right`;const fix=()=>v.style.marginBottom=-v.offsetHeight*(1-k)+'px';fix();v.querySelectorAll('img').forEach(i=>i.addEventListener('load',fix))};
+const rOld=render;render=function(){const r=rOld.apply(this,arguments);vbScale();return r};addEventListener('resize',vbScale);
+/* ===== تحليل حسب المنصة وأفضل فيديو ===== */
+const PLS=['إنستغرام','تيك توك','يوتيوب','فيسبوك'];
+let anPl='إنستغرام';
+const plOf=x=>x.pl||(/youtu/.test(x.url||'')?'يوتيوب':/tiktok/.test(x.url||'')?'تيك توك':/instagram/.test(x.url||'')?'إنستغرام':'غير محدد');
+const inter=x=>(+x.likes||0)+(+x.comments||0)+(+x.shares||0)+(+x.saved||0);
+const engR=x=>+x.views?inter(x)/x.views*100:0;
+const bestOf=(a,f)=>a.filter(x=>f(x)>0).sort((x,y)=>f(y)-f(x))[0];
+const recBase=recPut;recPut=(id,v)=>{const isNew=!vRecs().some(x=>x.id==id);recBase(id,isNew&&!v.url?{pl:anPl,...v}:v)};
+function platView(){const a=vRecs();if(!a.length)return'';const n=x=>Math.round(x).toLocaleString('en'),line=(t,x,val)=>x?`<div class="sub"><span>${t}: <b>${esc(x.title)}</b></span><span class="tag">${val(x)}</span></div>`:'';
+const views=x=>+x.views||0,V1=x=>n(x.views)+' مشاهدة',E1=x=>engR(x).toFixed(1)+'%';
+return`<div class="card"><b>🏆 أحسن فيديو</b>${line('الأعلى مشاهدة',bestOf(a,views),V1)}${line('الأعلى تفاعلاً',bestOf(a,engR),E1)}${line('الأكثر حفظاً',bestOf(a,x=>+x.saved||0),x=>n(x.saved))}${line('الأكثر مشاركة',bestOf(a,x=>+x.shares||0),x=>n(x.shares))}</div><div class="card"><b>📱 تحليل حسب المنصة</b>${[...new Set(a.map(plOf))].map(p=>{const g=a.filter(x=>plOf(x)==p),tv=g.reduce((t,x)=>t+views(x),0),ti=g.reduce((t,x)=>t+inter(x),0);return`<div class="card"><b>${p}</b> <small class="mu">${g.length} فيديو</small><p>متوسط المشاهدات: <b>${n(tv/g.length)}</b> · التفاعل: <b>${tv?(ti/tv*100).toFixed(1):0}%</b></p>${line('الأحسن مشاهدة',bestOf(g,views),V1)}${line('الأحسن تفاعلاً',bestOf(g,engR),E1)}</div>`}).join('')}</div>`}
+const cmpBase=cmpView;cmpView=()=>platView()+cmpBase().replace(/<label>الاسم<input value="[^"]*" onchange="recEdit\('([^']*)'/g,(m,id)=>{const x=vRecs().find(r=>esc(r.id)==id)||{};return`<label>المنصة<select onchange="recEdit('${id}','pl',this.value)">${['غير محدد',...PLS].map(p=>`<option ${plOf(x)==p?'selected':''}>${p}</option>`).join('')}</select></label>`+m});
+const edBase=recEdit;recEdit=(id,k,v)=>{if(k!='pl')return edBase(id,k,v);recBase(id,{pl:v});render()};
+const upBase=anUp();const anSel=()=>`<div class="card"><label>منصة الصورة أو الفيديو<select onchange="anPl=this.value">${PLS.map(p=>`<option ${anPl==p?'selected':''}>${p}</option>`).join('')}</select></label></div>`;
+const soBase=soPage;soPage=()=>{const h=soBase();return sot=='an'?h.replace(upBase,anSel()+upBase):h};
 theme();boot();
 </script>
 <style>
@@ -2013,11 +2032,6 @@ body:has(.vb){background:#fff5f1}main:has(.vb){max-width:1200px!important}
 .vbh{direction:ltr;grid-template-columns:1fr 1.1fr 1fr}.vbh>*{direction:rtl}.vbg{grid-template-columns:repeat(6,1fr)}.vbb{grid-template-columns:1.7fr 1fr}.tile span{font-size:12px}
 .trk label{display:flex;gap:8px;align-items:center;flex:1}.trk input[type=checkbox]{flex:none}.vbboard .vbc{direction:ltr}.tile span{direction:ltr}</style><style>
 html,body{overflow-x:hidden}input,select,textarea{max-width:100%;box-sizing:border-box}.grid>*{min-width:0}.card{box-sizing:border-box;max-width:100%}
-@media(max-width:699px){
-.vb .vbh{display:flex;flex-direction:column;gap:8px;padding:10px}.vb .vbh .who img{width:auto;max-width:100%;max-height:200px;display:block;margin:auto}
-.vb .vbh .mid h1{font-size:34px;margin:0}.vb .vbh .mid b{font-size:15px}.vb .vbh .mid p{font-size:13px;margin:6px 0}.vb .cta{padding:9px 20px;font-size:14px}
-.vb .vbboard{width:100%;max-width:330px;box-sizing:border-box;transform:none;border-width:5px;margin-top:10px}.vb .tile span{font-size:11px;padding:4px 0;line-height:1.4}
-.vb h3{font-size:16px;margin:12px 0 8px}.vb .vbg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.vb .vbg button{padding:4px;font-size:11px;line-height:1.5;height:100%}.vb .vbg i{display:none}
-.vb .vbb{grid-template-columns:1fr}.vb .vbb .card{order:-1}.vb .vbq{padding:8px}.vb .vbq>b{font-size:16px}.vb .vbq img{max-width:110px;margin:0}.vb .trk .ring{width:76px;height:76px}.vb .trk .ring b{width:58px;height:58px;font-size:17px}.vb .trk .sub{font-size:12px}
-}</style></body>
+.vb{-webkit-text-size-adjust:none;text-size-adjust:none}
+</style></body>
 </html>
