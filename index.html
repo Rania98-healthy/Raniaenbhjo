@@ -1990,7 +1990,7 @@ const anAll=()=>{setTimeout(()=>insShow('quick'));return anUp()+`<div class="car
 soPage=()=>{if(sot=='perf')sot='an';return`<h2>${secH('so')}</h2>${msg?`<div class="res">${esc(msg)}</div>`:''}<div class="tabs">${[['cal','التقويم'],['an','📊 الأداء والتحليل'],['vid','الفيديوهات']].map(t=>`<button class="${sot==t[0]?'on':''}" onclick="soTab('${t[0]}')">${t[1]}</button>`).join('')}</div>${sot=='an'?anAll():sot=='vid'?vidView():calView()}`};
 
 /* ===== الموبايل نسخة مصغرة من الآيباد ===== */
-const vbScale=()=>{const v=document.querySelector('.vb');if(!v)return;v.style.cssText='';const W=v.parentElement.clientWidth-24;if(vbE||innerWidth>=700)return;const k=W/900;v.style.cssText=`width:900px;transform:scale(${k});transform-origin:top right`;const fix=()=>v.style.marginBottom=-v.offsetHeight*(1-k)+'px';fix();v.querySelectorAll('img').forEach(i=>i.addEventListener('load',fix))};
+const vbScale=()=>{return;const v=document.querySelector('.vb');if(!v)return;v.style.cssText='';const W=v.parentElement.clientWidth-24;if(vbE||innerWidth>=700)return;const k=W/900;v.style.cssText=`width:900px;transform:scale(${k});transform-origin:top right`;const fix=()=>v.style.marginBottom=-v.offsetHeight*(1-k)+'px';fix();v.querySelectorAll('img').forEach(i=>i.addEventListener('load',fix))};
 const rOld=render;render=function(){const r=rOld.apply(this,arguments);vbScale();return r};addEventListener('resize',vbScale);
 /* ===== تحليل حسب المنصة وأفضل فيديو ===== */
 const PLS=['إنستغرام','تيك توك','يوتيوب','فيسبوك'];
@@ -2033,5 +2033,17 @@ body:has(.vb){background:#fff5f1}main:has(.vb){max-width:1200px!important}
 .trk label{display:flex;gap:8px;align-items:center;flex:1}.trk input[type=checkbox]{flex:none}.vbboard .vbc{direction:ltr}.tile span{direction:ltr}</style><style>
 html,body{overflow-x:hidden}input,select,textarea{max-width:100%;box-sizing:border-box}.grid>*{min-width:0}.card{box-sizing:border-box;max-width:100%}
 .vb{-webkit-text-size-adjust:none;text-size-adjust:none}
-</style></body>
+</style><style>
+.vbp input[type=file]{display:none!important}
+@media(max-width:699px){
+.vb .vbh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);direction:ltr;gap:8px;padding:10px;align-items:center}
+.vb .vbh>*{direction:rtl;min-width:0}.vb .vbh .who img{width:100%;max-width:100%}
+.vb .vbh .mid h1{font-size:30px;margin:0}.vb .vbh .mid b{font-size:14px}.vb .vbh .mid p{font-size:12px;margin:6px 0}.vb .cta{padding:8px 14px;font-size:13px}
+.vb .vbboard{grid-column:1/-1;transform:none;border-width:5px;margin-top:12px}.vb .vbboard .vbc{grid-template-columns:repeat(3,minmax(0,1fr))}.vb .tile span{font-size:12px;padding:6px 0;line-height:1.5}
+.vb h3{font-size:17px;margin:14px 0 8px}
+.vb .vbg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vb .vbg button{height:100%;padding:5px;font-size:12px;line-height:1.5}.vb .vbg img{aspect-ratio:1;width:100%}.vb .vbg i{display:none}
+.vb .vbb{grid-template-columns:minmax(0,1fr)}.vb .vbq{padding:10px}.vb .vbq>b{font-size:18px}.vb .vbq img{max-width:130px;margin:0}
+.vb:has(textarea) .vbh{display:flex;flex-direction:column}.vb:has(textarea) .who{text-align:center}.vb:has(textarea) .who img{max-width:180px}.vb:has(textarea) .mid,.vb:has(textarea) .vbboard{width:100%;box-sizing:border-box}
+.vb:has(textarea) .vbboard .vbc{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .tile textarea{width:100%;font-size:16px;min-height:90px}.vb:has(textarea) .vbg{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .vbp{padding:6px 10px;margin:3px}
+}</style></body>
 </html>
