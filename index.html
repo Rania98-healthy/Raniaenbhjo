@@ -2098,6 +2098,18 @@ v.querySelectorAll('.tile').forEach(async(t,i)=>{const x=items[i];if(!x||!x.m)re
 const media=el(x.v?'video':'img',x.v?{muted:true,loop:true,autoplay:true,playsInline:true}:{alt:''});t.insertBefore(media,t.querySelector('img,video,textarea')===media?null:t.querySelector('.vbdrag')?t.querySelector('.vbdrag').nextSibling:t.firstChild);
 try{if(!vbURL[x.m]){const blob=await vbDB('readonly',st=>st.get(x.m));if(!blob)throw 0;vbURL[x.m]=URL.createObjectURL(blob)}media.src=vbURL[x.m];if(x.v)media.play().catch(()=>{})}catch(e){media.replaceWith(el('small',{textContent:'الملف محفوظ على جهاز آخر'}))}});
 if(vbE){const add=[...v.querySelectorAll('.vbboard label.vbp')].find(l=>l.textContent.includes('➕'));if(add){const inp=el('input',{type:'file',accept:'image/*,video/*',hidden:true,onchange:e=>vbAddMedia(e.target.files[0])});add.replaceWith(el('label',{className:'vbp'},['➕ صورة أو فيديو',inp]))}}};
+
+/* ===== اللوحة: صورة كاملة أو فيديو ===== */
+async function vbCover(file){if(!file)return;const isV=file.type.startsWith('video/');if(!isV&&file.type!='image/gif')return shrink(file,900,d=>vbSet(o=>o.cover={d}));
+if(file.size>20e6)return alert('الملف كبير، اختاري فيديو أقل من 20 ميجا.');const m=uid();try{await vbDB('readwrite',st=>st.put(file,m))}catch(e){return alert('تعذر حفظ الملف على هذا الجهاز.')}vbSet(o=>o.cover={m,v:isV})}
+const vbSizes6=vbSizes;
+vbSizes=function(){vbSizes6();const v=document.querySelector('.vb');if(!v)return;const bd=v.querySelector('.vbboard'),x=vb().cover;
+const pick=t=>el('label',{className:'vbp'},[t,el('input',{type:'file',accept:'image/*,video/*',hidden:true,onchange:e=>vbCover(e.target.files[0])})]);
+if(!x){bd.append(el('div',{className:'vbattach'},[pick('📎 صورة أو فيديو')]));return}
+[...bd.children].forEach(c=>{if(!c.matches('.pin'))c.style.display='none'});v.querySelectorAll('.vbauto').forEach(e=>e.remove());bd.classList.add('cover');bd.style.height='';
+const media=el(x.v?'video':'img',x.v?{muted:true,loop:true,autoplay:true,playsInline:true,className:'vbcv'}:{alt:'',className:'vbcv'});bd.append(media);
+if(x.d)media.src=x.d;else(async()=>{try{if(!vbURL[x.m]){const blob=await vbDB('readonly',st=>st.get(x.m));if(!blob)throw 0;vbURL[x.m]=URL.createObjectURL(blob)}media.src=vbURL[x.m];if(x.v)media.play().catch(()=>{})}catch(e){media.replaceWith(el('div',{className:'vbattach'},[pick('الملف على جهاز آخر، ارفعيه هون')]))}})();
+if(vbE)bd.after(el('div',{className:'vbcvbtns'},[pick('🔁 تغيير'),el('button',{type:'button',className:'vbp',textContent:'↩️ رجوع للمربعات',onclick:()=>vbSet(o=>delete o.cover)})]))};
 theme();boot();
 </script>
 <style>
@@ -2176,5 +2188,9 @@ main:has(.vb){padding-inline:8px!important}
 .vb .vbq{flex-direction:column;justify-content:center;padding:8px}.vb .vbq>b{font-size:15px}.vb .vbq img{max-width:100%}
 .vb .trk{flex-direction:column}.vb .trk>div:first-child{width:100%}.vb .trk .ring{order:-1;width:64px;height:64px;margin:0 auto}.vb .trk .ring b{width:48px;height:48px;font-size:14px}.vb .trk .sub{font-size:11px;padding:4px 0}
 }
-</style></body>
+</style><style>
+.vb .vbboard.cover{aspect-ratio:1;padding:0;overflow:hidden}.vb .vbboard .vbcv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:4px}
+.vb .vbattach{position:absolute;inset-inline:0;bottom:6px;text-align:center;z-index:2}.vb .vbattach .vbp{background:var(--card);box-shadow:0 2px 8px #0003}.vb .vbcvbtns{order:7;text-align:center}
+.vb:not(.vbedit) .vbh{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)!important}
+.vb:not(.vbedit) .vbh .who{align-items:center}.vb:not(.vbedit) .vbh .who img{height:auto!important;aspect-ratio:auto!important;object-fit:contain!important}</style></body>
 </html>
