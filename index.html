@@ -2055,6 +2055,16 @@ const vbSizes1=vbSizes;
 vbSizes=function(){vbSizes1();const v=document.querySelector('.vb');if(!v)return;const items=vbItems(vb());
 v.querySelectorAll('.tile').forEach((t,i)=>{const x=items[i]||{};let w=x.wp||Math.min(100,(x.s||1)*33);const paint=()=>{t.style.gridColumn='';t.style.flex='0 0 calc('+w+'% - 8px)'};paint();if(!vbE)return;
 const old=[...t.querySelectorAll('.vbr')].find(r=>r.textContent.startsWith('العرض'));if(old)old.replaceWith(stepper('العرض %',w,25,100,5,n=>{w=n;paint();vbSave(o=>{const a=vbItems(o);a[i]={...a[i],wp:n};o.items=a})}))})};
+
+/* ===== ترتيب اللوحة بالسحب ===== */
+const vbSizes2=vbSizes;
+vbSizes=function(){vbSizes2();const v=document.querySelector('.vb');if(!v||!vbE)return;v.querySelectorAll('button[onclick^="vbMove"]').forEach(b=>b.remove());
+const tiles=[...v.querySelectorAll('.tile')];tiles.forEach((t,i)=>{const h=el('div',{className:'vbdrag',textContent:'✋ اسحبي'});t.prepend(h);
+h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);const x0=e.clientX,y0=e.clientY;let over=null,y=y0;t.classList.add('moving');
+const mark=(cx,cy)=>{const u=document.elementFromPoint(cx,cy),n=u&&u.closest('.tile');tiles.forEach(q=>q.classList.remove('target'));over=n&&n!==t?n:null;if(over)over.classList.add('target')};
+const scroll=setInterval(()=>{if(y<90)scrollBy(0,-12);else if(y>innerHeight-90)scrollBy(0,12)},30);
+h.onpointermove=m=>{y=m.clientY;t.style.transform=`translate(${m.clientX-x0}px,${m.clientY-y0}px)`;t.style.pointerEvents='none';mark(m.clientX,m.clientY)};
+h.onpointerup=h.onpointercancel=u=>{clearInterval(scroll);h.onpointermove=h.onpointerup=h.onpointercancel=null;t.classList.remove('moving');t.style.transform='';t.style.pointerEvents='';const j=tiles.indexOf(over);if(u.type=='pointerup'&&j>-1){vbOpen.clear();vbEd(a=>{const[m]=a.splice(i,1);a.splice(j,0,m)})}else tiles.forEach(q=>q.classList.remove('target'))}}})};
 theme();boot();
 </script>
 <style>
@@ -2103,5 +2113,5 @@ html,body{overflow-x:hidden}input,select,textarea{max-width:100%;box-sizing:bord
 .vbmore summary{cursor:pointer;list-style:none;background:var(--ac2);color:#3b2f33;border-radius:10px;padding:8px;margin-top:6px;font-size:14px;font-weight:700;text-align:center}
 .vbmore .vbr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}.vb .vbmore .vbr input[type=number]{margin:0}
 @media(max-width:699px){.vb.vbedit .vbboard .vbc,.vb.vbedit .vbg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-</style><style>.vb .vbboard .vbc,.vb.vbedit .vbboard .vbc{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.vb .tile{box-sizing:border-box}</style></body>
+</style><style>.vb .vbboard .vbc,.vb.vbedit .vbboard .vbc{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.vb .tile{box-sizing:border-box}</style><style>.vbdrag{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:var(--ac);color:#3b2f33;border-radius:10px;padding:8px;margin-bottom:6px;font-size:14px;font-weight:700;text-align:center}.tile.moving{position:relative;z-index:20;opacity:.85;box-shadow:0 10px 24px #0005}.tile.target{outline:4px dashed #e96f92}</style></body>
 </html>
