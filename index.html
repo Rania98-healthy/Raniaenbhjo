@@ -2007,6 +2007,19 @@ const cmpBase=cmpView;cmpView=()=>platView()+cmpBase().replace(/<label>الاس�
 const edBase=recEdit;recEdit=(id,k,v)=>{if(k!='pl')return edBase(id,k,v);recBase(id,{pl:v});render()};
 const upBase=anUp();const anSel=()=>`<div class="card"><label>منصة الصورة أو الفيديو<select onchange="anPl=this.value">${PLS.map(p=>`<option ${anPl==p?'selected':''}>${p}</option>`).join('')}</select></label></div>`;
 const soBase=soPage;soPage=()=>{const h=soBase();return sot=='an'?h.replace(upBase,anSel()+upBase):h};
+
+/* ===== أبعاد الصور ===== */
+function vbSizes(){const v=document.querySelector('.vb');if(!v)return;const o=vb(),size=o.size||{};
+const rng=(label,val,min,max,step,fn)=>`<label class="vbr">${label} <input type="range" min="${min}" max="${max}" step="${step}" value="${val}" onchange="${fn}"></label>`;
+const apply=(im,w,h)=>{if(w){im.style.width=w+'%';im.style.maxWidth='100%';im.style.maxHeight='none';im.style.marginInline='auto';im.style.display='block'}if(h){im.style.aspectRatio=100/h;im.style.height='auto';im.style.objectFit='cover';im.style.maxHeight='none'}};
+const one=(im,key,box)=>{if(!im)return;const z=size[key]||{};apply(im,z.w,z.h);if(vbE)box.insertAdjacentHTML('beforeend',`<div>${rng('العرض',z.w||100,30,100,5,`vbDim('${key}','w',this.value)`)}${rng('الطول',z.h||Math.round(im.naturalHeight/im.naturalWidth*100)||100,40,180,5,`vbDim('${key}','h',this.value)`)}<button class="vbp" onclick="vbSet(o=>delete (o.size||{})['${key}'])">↺ الأصلي</button></div>`)};
+const who=v.querySelector('.who');one(who&&who.querySelector('img'),'hero',who);
+v.querySelectorAll('.vbg>div').forEach((d,i)=>one(d.querySelector('img'),VC[i][0],d));
+const q=v.querySelector('.vbq>div');one(q&&q.querySelector('img'),'foot',q);
+const items=vbItems(o);v.querySelectorAll('.tile').forEach((t,i)=>{const x=items[i],im=t.querySelector('img');if(!x)return;if(x.s)t.style.gridColumn='span '+x.s;if(im)apply(im,0,x.h);if(vbE)t.insertAdjacentHTML('beforeend',rng('العرض',x.s||1,1,vbCols(t),1,`vbEd(a=>a[${i}].s=+this.value)`)+(im?rng('الطول',x.h||100,40,180,5,`vbEd(a=>a[${i}].h=+this.value)`):''))})}
+const vbCols=t=>getComputedStyle(t.parentElement).gridTemplateColumns.split(' ').length;
+function vbDim(k,d,val){vbSet(o=>{o.size=o.size||{};o.size[k]={...o.size[k],[d]:+val}})}
+const rDim=render;render=function(){const r=rDim.apply(this,arguments);vbSizes();return r};
 theme();boot();
 </script>
 <style>
@@ -2045,5 +2058,5 @@ html,body{overflow-x:hidden}input,select,textarea{max-width:100%;box-sizing:bord
 .vb .vbb{grid-template-columns:minmax(0,1fr)}.vb .vbq{padding:10px}.vb .vbq>b{font-size:18px}.vb .vbq img{max-width:130px;margin:0}
 .vb:has(textarea) .vbh{display:flex;flex-direction:column}.vb:has(textarea) .who{text-align:center}.vb:has(textarea) .who img{max-width:180px}.vb:has(textarea) .mid,.vb:has(textarea) .vbboard{width:100%;box-sizing:border-box}
 .vb:has(textarea) .vbboard .vbc{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .tile textarea{width:100%;font-size:16px;min-height:90px}.vb:has(textarea) .vbg{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .vbp{padding:6px 10px;margin:3px}
-}</style></body>
+}</style><style>.vbr{display:block;font-size:12px;margin:4px 0}.vb .vbr input[type=range]{width:100%;padding:0;margin:0;accent-color:#e96f92}</style></body>
 </html>
