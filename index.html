@@ -2086,6 +2086,18 @@ const t=[...c.children],items=vbItems(vb()),span=i=>(items[i]&&items[i].wp>=60)|
 c.style.transform=c.style.marginTop='';bd.style.height=bd.offsetWidth+'px';c.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;c.style.gridAutoRows='minmax(0,1fr)';t.forEach((x,i)=>{x.style.gridColumn='span '+Math.min(span(i),cols);const s=x.querySelector('span');if(s)s.style.fontSize=Math.max(7,bd.offsetWidth/cols/9)*((vb().fs||{}).board||100)/100+'px'})};
 const vbSizes4=vbSizes;
 vbSizes=function(){vbSizes4();const v=document.querySelector('.vb');if(!v||!vbE)return;v.querySelector('.vbboard').before(el('button',{type:'button',className:'vbp vbauto',textContent:vbAuto()?'✔ اللوحة تعبّي المربع تلقائياً':'أحجام يدوية (اضغطي للترتيب التلقائي)',onclick:()=>vbSet(o=>o.auto=!vbAuto())}))};
+
+/* ===== صور متحركة وفيديو في اللوحة ===== */
+const vbDB=(mode,run)=>new Promise((ok,no)=>{const r=indexedDB.open('vbmedia',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('m',mode),q=run(t.objectStore('m'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}});
+const vbURL={};
+async function vbAddMedia(file){if(!file)return;const isV=file.type.startsWith('video/');if(!isV&&file.type!='image/gif')return shrink(file,600,d=>vbEd(a=>a.push({d})));
+if(file.size>20e6)return alert('الملف كبير، اختاري فيديو أقل من 20 ميجا.');const m=uid();try{await vbDB('readwrite',st=>st.put(file,m))}catch(e){return alert('تعذر حفظ الملف على هذا الجهاز.')}vbEd(a=>a.push({m,v:isV,n:'',c:'#ffffff'}))}
+const vbSizes5=vbSizes;
+vbSizes=function(){vbSizes5();const v=document.querySelector('.vb');if(!v)return;const items=vbItems(vb());
+v.querySelectorAll('.tile').forEach(async(t,i)=>{const x=items[i];if(!x||!x.m)return;t.querySelectorAll('span,textarea,input[type=color]').forEach(e=>e.remove());t.style.background='';
+const media=el(x.v?'video':'img',x.v?{muted:true,loop:true,autoplay:true,playsInline:true}:{alt:''});t.insertBefore(media,t.querySelector('img,video,textarea')===media?null:t.querySelector('.vbdrag')?t.querySelector('.vbdrag').nextSibling:t.firstChild);
+try{if(!vbURL[x.m]){const blob=await vbDB('readonly',st=>st.get(x.m));if(!blob)throw 0;vbURL[x.m]=URL.createObjectURL(blob)}media.src=vbURL[x.m];if(x.v)media.play().catch(()=>{})}catch(e){media.replaceWith(el('small',{textContent:'الملف محفوظ على جهاز آخر'}))}});
+if(vbE){const add=[...v.querySelectorAll('.vbboard label.vbp')].find(l=>l.textContent.includes('➕'));if(add){const inp=el('input',{type:'file',accept:'image/*,video/*',hidden:true,onchange:e=>vbAddMedia(e.target.files[0])});add.replaceWith(el('label',{className:'vbp'},['➕ صورة أو فيديو',inp]))}}};
 theme();boot();
 </script>
 <style>
@@ -2152,11 +2164,17 @@ html,body{overflow-x:hidden}input,select,textarea{max-width:100%;box-sizing:bord
 </style><style id="vbswap">
 .vb:not(.vbedit) .vbh h1{grid-row:1}.vb:not(.vbedit) .vbh .mid>b{grid-row:2}
 .vb:not(.vbedit) .vbh .vbboard{grid-column:1!important;grid-row:3}.vb:not(.vbedit) .vbh .who{grid-column:2;grid-row:3}
+.vb .tile video{width:100%;display:block;border-radius:4px}.vb .vbboard.auto .tile video{height:100%;object-fit:contain}
 @media(max-width:699px){
-.vb:not(.vbedit) .vbh{display:flex!important;flex-direction:column;align-items:stretch;padding:10px;gap:8px}
-.vb:not(.vbedit) .vbh .vbboard{order:3!important;width:100%!important}
-.vb:not(.vbedit) .vbh .who{order:4;width:100%}.vb:not(.vbedit) .vbh .who img{width:100%!important;max-width:100%!important}
-.vb:not(.vbedit) .vbh .mid p{order:5}.vb:not(.vbedit) .vbh .cta{order:6;width:100%;align-self:stretch}
+main:has(.vb){padding-inline:8px!important}
+.vb:not(.vbedit) .vbh{column-gap:6px;row-gap:6px;padding:8px}
+.vb:not(.vbedit) .vbh .who{align-self:stretch;display:flex}.vb:not(.vbedit) .vbh .who img{width:100%!important;height:100%!important;aspect-ratio:1!important;object-fit:cover;max-height:none!important}
+.vb:not(.vbedit) .vbh .vbboard{border-width:3px;margin-top:0}.vb .vbboard.auto{padding:3px}.vb .vbboard.auto .vbc{gap:2px}.vb .pin{display:none}
+.vb:not(.vbedit) .vbh .cta{width:100%;justify-self:stretch;min-height:44px}
+.vb .vbg{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}.vb .vbg button{height:100%;padding:5px;font-size:12px}.vb .vbg button img{aspect-ratio:1!important;width:100%}.vb .vbg i{display:inline-block}
+.vb:not(.vbedit) .vbb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px}.vb .vbb .card{order:0;margin:0;padding:8px}
+.vb .vbq{flex-direction:column;justify-content:center;padding:8px}.vb .vbq>b{font-size:15px}.vb .vbq img{max-width:100%}
+.vb .trk{flex-direction:column}.vb .trk>div:first-child{width:100%}.vb .trk .ring{order:-1;width:64px;height:64px;margin:0 auto}.vb .trk .ring b{width:48px;height:48px;font-size:14px}.vb .trk .sub{font-size:11px;padding:4px 0}
 }
 </style></body>
 </html>
