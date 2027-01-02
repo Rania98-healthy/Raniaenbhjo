@@ -2077,6 +2077,15 @@ if(vbE){const d=el('details',{className:'vbmore',open:vbOpen.has('fs')},[el('sum
 FS.forEach(([k,n])=>d.append(stepper(n+' %',(vb().fs||{})[k]||100,60,200,10,x=>{vbSave(o=>{o.fs={...o.fs,[k]:x}});vbFonts()})));v.querySelector('.vbh').before(d)}
 vbFonts();vbSquare();v.querySelectorAll('.vbboard img').forEach(i=>i.addEventListener('load',vbSquare))};
 addEventListener('resize',vbSquare);if(document.fonts)document.fonts.ready.then(vbSquare);
+
+/* ===== اللوحة جنب الصورة وتعبّي المربع ===== */
+const vbAuto=()=>vb().auto!==false;
+const vbSquare0=vbSquare;
+vbSquare=function(){const v=document.querySelector('.vb');if(!v)return;const bd=v.querySelector('.vbboard');if(!bd)return;const c=bd.querySelector('.vbc'),on=!vbE&&vbAuto();bd.classList.toggle('auto',on);if(!on)return vbSquare0();
+const t=[...c.children],items=vbItems(vb()),span=i=>(items[i]&&items[i].wp>=60)||(items[i]&&items[i].s>1)?2:1,n=t.reduce((a,_,i)=>a+span(i),0),cols=Math.max(1,Math.ceil(Math.sqrt(n)));
+c.style.transform=c.style.marginTop='';bd.style.height=bd.offsetWidth+'px';c.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;c.style.gridAutoRows='minmax(0,1fr)';t.forEach((x,i)=>{x.style.gridColumn='span '+Math.min(span(i),cols);const s=x.querySelector('span');if(s)s.style.fontSize=Math.max(7,bd.offsetWidth/cols/9)*((vb().fs||{}).board||100)/100+'px'})};
+const vbSizes4=vbSizes;
+vbSizes=function(){vbSizes4();const v=document.querySelector('.vb');if(!v||!vbE)return;v.querySelector('.vbboard').before(el('button',{type:'button',className:'vbp vbauto',textContent:vbAuto()?'✔ اللوحة تعبّي المربع تلقائياً':'أحجام يدوية (اضغطي للترتيب التلقائي)',onclick:()=>vbSet(o=>o.auto=!vbAuto())}))};
 theme();boot();
 </script>
 <style>
@@ -2131,5 +2140,14 @@ html,body{overflow-x:hidden}input,select,textarea{max-width:100%;box-sizing:bord
 .vb .vbh .who img{width:100%;max-width:380px}
 .vb .vbh .vbboard{order:6!important;width:100%!important;max-width:560px!important;box-sizing:border-box;transform:none;margin-top:14px}
 .vb.vbedit .mid h1,.vb.vbedit .mid>b,.vb.vbedit .mid p{width:100%}
+</style><style>
+.vb:not(.vbedit) .vbh{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;direction:rtl!important;align-items:center;column-gap:10px}
+.vb:not(.vbedit) .vbh h1,.vb:not(.vbedit) .vbh .mid>b,.vb:not(.vbedit) .vbh .mid p,.vb:not(.vbedit) .vbh .cta{grid-column:1/-1;justify-self:center}
+.vb:not(.vbedit) .vbh .who{grid-column:1;width:100%;min-width:0}.vb:not(.vbedit) .vbh .who img{max-width:100%;max-height:none}
+.vb:not(.vbedit) .vbh .vbboard{grid-column:2!important;order:3!important;margin-top:0;max-width:none!important}
+.vb .vbboard.auto{padding:6px;overflow:hidden}.vb .vbboard.auto .vbc{display:grid!important;width:100%;height:100%;gap:4px;align-items:stretch}
+.vb .vbboard.auto .tile{min-width:0;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:2px}
+.vb .vbboard.auto .tile img{width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:contain!important}.vb .vbboard.auto .tile span{padding:0;line-height:1.3}
+.vbauto{display:block;margin:10px auto 0;order:6}
 </style></body>
 </html>
