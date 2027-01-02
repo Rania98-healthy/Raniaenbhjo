@@ -2042,6 +2042,13 @@ const put=(k,val)=>{x[k]=val;paint();vbSave(o=>{const a=vbItems(o);a[i]={...a[i]
 const col=t.querySelector('input[type=color]');if(col){col.removeAttribute('onchange');col.oninput=col.onchange=()=>{t.style.background=col.value;put('c',col.value)}}
 const txt=t.querySelector('textarea');if(txt){txt.removeAttribute('onchange');txt.oninput=()=>put('n',txt.value)}
 t.append(stepper('العرض',x.s||1,1,vbCols(t),1,n=>put('s',n)));if(im)t.append(stepper('الطول',x.h||100,40,180,5,n=>put('h',n)),dirBox(x.p,p=>put('p',p),()=>vbRot(i)))})};
+
+/* ===== تعديل مرتب: كل الأزرار تحت زر واحد ===== */
+const vbOpen=new Set(),vbSizes0=vbSizes;
+vbSizes=function(){const v=document.querySelector('.vb');if(!v)return;v.classList.toggle('vbedit',vbE);vbSizes0();if(!vbE)return;
+const fold=(box,key,nodes)=>{if(!nodes.length)return;const d=el('details',{className:'vbmore',open:vbOpen.has(key)},[el('summary',{textContent:'⚙️ تعديل'})]);d.append(...nodes);d.ontoggle=()=>d.open?vbOpen.add(key):vbOpen.delete(key);box.append(d)};
+v.querySelectorAll('.tile').forEach((t,i)=>fold(t,'t'+i,[...t.children].filter(c=>!c.matches('img,textarea'))));
+v.querySelectorAll('.who,.vbg>div,.vbq>div').forEach((b,i)=>fold(b,'b'+i,[...b.children].filter(c=>!c.matches('img,button[onclick^="go"],input:not([type=file])'))))};
 theme();boot();
 </script>
 <style>
@@ -2080,5 +2087,15 @@ html,body{overflow-x:hidden}input,select,textarea{max-width:100%;box-sizing:bord
 .vb .vbb{grid-template-columns:minmax(0,1fr)}.vb .vbq{padding:10px}.vb .vbq>b{font-size:18px}.vb .vbq img{max-width:130px;margin:0}
 .vb:has(textarea) .vbh{display:flex;flex-direction:column}.vb:has(textarea) .who{text-align:center}.vb:has(textarea) .who img{max-width:180px}.vb:has(textarea) .mid,.vb:has(textarea) .vbboard{width:100%;box-sizing:border-box}
 .vb:has(textarea) .vbboard .vbc{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .tile textarea{width:100%;font-size:16px;min-height:90px}.vb:has(textarea) .vbg{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .vbp{padding:6px 10px;margin:3px}
-}</style><style>.vbr{display:block;font-size:12px;margin:4px 0}.vb .vbr input[type=range]{width:100%;padding:0;margin:0;accent-color:#e96f92}</style><style>.vb .vbr input[type=number]{width:72px;display:inline-block;margin:2px 6px;padding:4px;font-size:16px;text-align:center}.vb .vbr select{width:auto;display:inline-block;margin:2px 6px;padding:4px;font-size:16px}</style><style>.vb button,.vb select,.vb input{touch-action:manipulation}.vb .vbr .vbp{min-width:40px;min-height:38px;font-size:18px}.vb .vbr input[type=number]{width:60px;font-size:16px}.vb .tile input[type=color]{width:52px;height:40px}</style></body>
+}</style><style>.vbr{display:block;font-size:12px;margin:4px 0}.vb .vbr input[type=range]{width:100%;padding:0;margin:0;accent-color:#e96f92}</style><style>.vb .vbr input[type=number]{width:72px;display:inline-block;margin:2px 6px;padding:4px;font-size:16px;text-align:center}.vb .vbr select{width:auto;display:inline-block;margin:2px 6px;padding:4px;font-size:16px}</style><style>.vb button,.vb select,.vb input{touch-action:manipulation}.vb .vbr .vbp{min-width:40px;min-height:38px;font-size:18px}.vb .vbr input[type=number]{width:60px;font-size:16px}.vb .tile input[type=color]{width:52px;height:40px}</style><style>
+.vb.vbedit .vbh{display:flex!important;flex-direction:column;align-items:stretch;direction:rtl}
+.vb.vbedit .vbboard{order:-1;transform:none;width:100%;box-sizing:border-box;grid-column:auto}
+.vb.vbedit .vbboard .vbc{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:start;gap:10px}
+.vb.vbedit .who{text-align:center}.vb.vbedit .who img{max-width:220px}
+.vb.vbedit .vbg{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:start}
+.vb.vbedit .vbb{grid-template-columns:minmax(0,1fr)}
+.vbmore summary{cursor:pointer;list-style:none;background:var(--ac2);color:#3b2f33;border-radius:10px;padding:8px;margin-top:6px;font-size:14px;font-weight:700;text-align:center}
+.vbmore .vbr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}.vb .vbmore .vbr input[type=number]{margin:0}
+@media(max-width:699px){.vb.vbedit .vbboard .vbc,.vb.vbedit .vbg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style></body>
 </html>
