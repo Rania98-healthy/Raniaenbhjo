@@ -2049,6 +2049,12 @@ vbSizes=function(){const v=document.querySelector('.vb');if(!v)return;v.classLis
 const fold=(box,key,nodes)=>{if(!nodes.length)return;const d=el('details',{className:'vbmore',open:vbOpen.has(key)},[el('summary',{textContent:'⚙️ تعديل'})]);d.append(...nodes);d.ontoggle=()=>d.open?vbOpen.add(key):vbOpen.delete(key);box.append(d)};
 v.querySelectorAll('.tile').forEach((t,i)=>fold(t,'t'+i,[...t.children].filter(c=>!c.matches('img,textarea'))));
 v.querySelectorAll('.who,.vbg>div,.vbq>div').forEach((b,i)=>fold(b,'b'+i,[...b.children].filter(c=>!c.matches('img,button[onclick^="go"],input:not([type=file])'))))};
+
+/* ===== عرض صور اللوحة بخطوات صغيرة ===== */
+const vbSizes1=vbSizes;
+vbSizes=function(){vbSizes1();const v=document.querySelector('.vb');if(!v)return;const items=vbItems(vb());
+v.querySelectorAll('.tile').forEach((t,i)=>{const x=items[i]||{};let w=x.wp||Math.min(100,(x.s||1)*33);const paint=()=>{t.style.gridColumn='';t.style.flex='0 0 calc('+w+'% - 8px)'};paint();if(!vbE)return;
+const old=[...t.querySelectorAll('.vbr')].find(r=>r.textContent.startsWith('العرض'));if(old)old.replaceWith(stepper('العرض %',w,25,100,5,n=>{w=n;paint();vbSave(o=>{const a=vbItems(o);a[i]={...a[i],wp:n};o.items=a})}))})};
 theme();boot();
 </script>
 <style>
@@ -2097,5 +2103,5 @@ html,body{overflow-x:hidden}input,select,textarea{max-width:100%;box-sizing:bord
 .vbmore summary{cursor:pointer;list-style:none;background:var(--ac2);color:#3b2f33;border-radius:10px;padding:8px;margin-top:6px;font-size:14px;font-weight:700;text-align:center}
 .vbmore .vbr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}.vb .vbmore .vbr input[type=number]{margin:0}
 @media(max-width:699px){.vb.vbedit .vbboard .vbc,.vb.vbedit .vbg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-</style></body>
+</style><style>.vb .vbboard .vbc,.vb.vbedit .vbboard .vbc{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.vb .tile{box-sizing:border-box}</style></body>
 </html>
