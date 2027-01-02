@@ -2023,6 +2023,25 @@ const vbCols=t=>getComputedStyle(t.parentElement).gridTemplateColumns.split(' ')
 function vbDim(k,d,val){vbSet(o=>{o.size=o.size||{};o.size[k]={...o.size[k],[d]:d=='p'?val:+val}})}
 function vbRot(k){const o=vb(),tile=typeof k=='number',src=tile?vbItems(o)[k].d:o.img[k]||VBD[k],i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.height;c.height=i.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(i,0,0);const d=c.toDataURL('image/jpeg',.85);tile?vbEd(a=>a[k].d=d):vbSet(o=>o.img[k]=d)};i.src=src}
 const rDim=render;render=function(){const r=rDim.apply(this,arguments);vbSizes();return r};
+
+/* ===== أزرار أبعاد ثابتة بدون إعادة تحميل الصفحة ===== */
+const vbSave=f=>{const o=vb();f(o);if(!DB.set('vb',o))alert('مساحة التخزين ممتلئة.')};
+const el=(tag,props,kids)=>{const e=Object.assign(document.createElement(tag),props||{});(kids||[]).forEach(k=>e.append(k));return e};
+function stepper(label,val,min,max,step,on){const n=el('input',{type:'number',inputMode:'numeric',value:val});const set=v=>{v=Math.min(max,Math.max(min,Math.round(+v)||val));val=v;n.value=v;on(v)};n.onchange=()=>set(n.value);
+return el('div',{className:'vbr'},[label+' ',el('button',{type:'button',className:'vbp',textContent:'−',onclick:()=>set(val-step)}),n,el('button',{type:'button',className:'vbp',textContent:'+',onclick:()=>set(val+step)})])}
+function dirBox(val,onPos,onRot){const sel=el('select',{},[['full','كاملة بدون قص'],['center','الوسط'],['right','يمين'],['left','يسار'],['top','فوق'],['bottom','تحت']].map(([value,textContent])=>el('option',{value,textContent})));sel.value=val||'center';sel.onchange=()=>onPos(sel.value);return el('div',{className:'vbr'},['الاتجاه ',sel,el('button',{type:'button',className:'vbp',textContent:'⟳ تدوير',onclick:onRot})])}
+function look(im,z){im.style.cssText='';if(z.w){im.style.width=z.w+'%';im.style.maxWidth='100%';im.style.maxHeight='none';im.style.marginInline='auto';im.style.display='block'}if(z.h){im.style.aspectRatio=100/z.h;im.style.height='auto';im.style.objectFit='cover';im.style.maxHeight='none'}if(z.p)vbPos(im,z.p)}
+vbSizes=function(){const v=document.querySelector('.vb');if(!v)return;const o=vb(),size=o.size||{},nat=im=>Math.round(im.naturalHeight/im.naturalWidth*100)||100;
+const one=(im,key,box)=>{if(!im)return;const z={...size[key]};look(im,z);if(!vbE)return;const put=(d,val)=>{z[d]=val;look(im,z);vbSave(o=>{o.size=o.size||{};o.size[key]={...z}})};
+box.append(el('div',{},[stepper('العرض',z.w||100,30,100,5,x=>put('w',x)),stepper('الطول',z.h||nat(im),40,180,5,x=>put('h',x)),dirBox(z.p,x=>put('p',x),()=>vbRot(key)),el('button',{type:'button',className:'vbp',textContent:'↺ الأصلي',onclick:()=>{vbSet(o=>delete (o.size||{})[key])}})]))};
+const who=v.querySelector('.who');one(who&&who.querySelector('img'),'hero',who);
+v.querySelectorAll('.vbg>div').forEach((d,i)=>one(d.querySelector('img'),VC[i][0],d));
+const q=v.querySelector('.vbq>div');one(q&&q.querySelector('img'),'foot',q);
+const items=vbItems(o);v.querySelectorAll('.tile').forEach((t,i)=>{const x={...items[i]},im=t.querySelector('img');const paint=()=>{if(x.s)t.style.gridColumn='span '+x.s;if(im)look(im,{h:x.h,p:x.p})};paint();if(!vbE)return;
+const put=(k,val)=>{x[k]=val;paint();vbSave(o=>{const a=vbItems(o);a[i]={...a[i],[k]:val};o.items=a})};
+const col=t.querySelector('input[type=color]');if(col){col.removeAttribute('onchange');col.oninput=col.onchange=()=>{t.style.background=col.value;put('c',col.value)}}
+const txt=t.querySelector('textarea');if(txt){txt.removeAttribute('onchange');txt.oninput=()=>put('n',txt.value)}
+t.append(stepper('العرض',x.s||1,1,vbCols(t),1,n=>put('s',n)));if(im)t.append(stepper('الطول',x.h||100,40,180,5,n=>put('h',n)),dirBox(x.p,p=>put('p',p),()=>vbRot(i)))})};
 theme();boot();
 </script>
 <style>
@@ -2061,5 +2080,5 @@ html,body{overflow-x:hidden}input,select,textarea{max-width:100%;box-sizing:bord
 .vb .vbb{grid-template-columns:minmax(0,1fr)}.vb .vbq{padding:10px}.vb .vbq>b{font-size:18px}.vb .vbq img{max-width:130px;margin:0}
 .vb:has(textarea) .vbh{display:flex;flex-direction:column}.vb:has(textarea) .who{text-align:center}.vb:has(textarea) .who img{max-width:180px}.vb:has(textarea) .mid,.vb:has(textarea) .vbboard{width:100%;box-sizing:border-box}
 .vb:has(textarea) .vbboard .vbc{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .tile textarea{width:100%;font-size:16px;min-height:90px}.vb:has(textarea) .vbg{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .vbp{padding:6px 10px;margin:3px}
-}</style><style>.vbr{display:block;font-size:12px;margin:4px 0}.vb .vbr input[type=range]{width:100%;padding:0;margin:0;accent-color:#e96f92}</style><style>.vb .vbr input[type=number]{width:72px;display:inline-block;margin:2px 6px;padding:4px;font-size:16px;text-align:center}.vb .vbr select{width:auto;display:inline-block;margin:2px 6px;padding:4px;font-size:16px}</style></body>
+}</style><style>.vbr{display:block;font-size:12px;margin:4px 0}.vb .vbr input[type=range]{width:100%;padding:0;margin:0;accent-color:#e96f92}</style><style>.vb .vbr input[type=number]{width:72px;display:inline-block;margin:2px 6px;padding:4px;font-size:16px;text-align:center}.vb .vbr select{width:auto;display:inline-block;margin:2px 6px;padding:4px;font-size:16px}</style><style>.vb button,.vb select,.vb input{touch-action:manipulation}.vb .vbr .vbp{min-width:40px;min-height:38px;font-size:18px}.vb .vbr input[type=number]{width:60px;font-size:16px}.vb .tile input[type=color]{width:52px;height:40px}</style></body>
 </html>
